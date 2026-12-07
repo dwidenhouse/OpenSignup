@@ -9,7 +9,11 @@ import { OTHER_LOCALE } from '@/i18n/testing/locales';
 import { ship, shipOnlyEnglish } from '@/i18n/testing/ship';
 import { makeId } from '@/lib/ids';
 import type { Actor } from '@/lib/policy';
-import { setOrganizerLocaleAction, switchOpenSignupsLocaleAction } from './actions';
+import {
+  setOrganizerLocaleAction,
+  setOrganizerThemeAction,
+  switchOpenSignupsLocaleAction,
+} from './actions';
 
 // The action reads the organizer from the session cookie. Tests hand it one
 // directly instead of going through Auth.js, with the language they saved.
@@ -291,6 +295,94 @@ describe('switchOpenSignupsLocaleAction (db)', () => {
     expect(await press()).toBe('stayed');
     expect(await localeOf(ids.english)).toBe('en');
     expect(await localeOf(ids.none)).toBeUndefined();
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe('setOrganizerThemeAction (db)', () => {
+  const db = getDb();
+  const mine = makeId('org');
+  const theirs = makeId('org');
+  const organizer = (id: string): Actor => ({
+    kind: 'organizer',
+    id,
+    email: `${id.toLowerCase()}@example.com`,
+    workspaceIds: [],
+    workspaceRoles: {},
+  });
+  const stored = async (id: string) => {
+    const [row] = await db
+      .select({ theme: organizers.theme })
+      .from(organizers)
+      .where(eq(organizers.id, id));
+    return row?.theme;
+  };
+  const send = async (fields: Record<string, string>): Promise<string> => {
+    const form = new FormData();
+    for (const [name, value] of Object.entries(fields)) form.set(name, value);
+    try {
+      await setOrganizerThemeAction(form);
+    } catch (e) {
+      if (e instanceof Redirected) return e.url;
+      throw e;
+    }
+    throw new Error('the action did not redirect');
+  };
+
+  beforeAll(async () => {
+    await db.insert(organizers).values([
+      { id: mine, email: `${mine.toLowerCase()}@example.com` },
+      { id: theirs, email: `${theirs.toLowerCase()}@example.com` },
+    ]);
+  });
+
+  afterAll(async () => {
+    await db.delete(organizers).where(inArray(organizers.id, [mine, theirs]));
+  });
+
+  beforeEach(() => {
+    revalidatePath.mockClear();
+    session.actor = organizer(mine);
+  });
+
+  afterEach(async () => {
+    await db
+      .update(organizers)
+      .set({ theme: null })
+      .where(inArray(organizers.id, [mine, theirs]));
+  });
+
+  it('saves a theme on the signed-in organizer, classic as null, and revalidates the app', async () => {
+    expect(await send({ theme: 'christmas' })).toBe('/app/settings?saved=theme');
+    expect(await stored(mine)).toBe('christmas');
+    expect(revalidatePath).toHaveBeenCalledWith('/app', 'layout');
+    expect(await send({ theme: 'church' })).toBe('/app/settings?saved=theme');
+    expect(await stored(mine)).toBe('church');
+    expect(await send({ theme: 'classic' })).toBe('/app/settings?saved=theme');
+    expect(await stored(mine)).toBeNull();
+  });
+
+  it('saves on the signed-in organizer only, whoever the form names', async () => {
+    await db.update(organizers).set({ theme: 'church' }).where(eq(organizers.id, theirs));
+    await send({ theme: 'christmas', organizerId: theirs, id: theirs });
+    expect(await stored(mine)).toBe('christmas');
+    expect(await stored(theirs)).toBe('church');
+  });
+
+  it('refuses an unknown theme, an empty one or none, and keeps the stored one', async () => {
+    await send({ theme: 'church' });
+    revalidatePath.mockClear();
+    for (const fields of [{ theme: 'neon' }, { theme: 'Church' }, { theme: '' }, {}]) {
+      expect(await send(fields)).toBe('/app/settings?error=invalid_input');
+    }
+    expect(await stored(mine)).toBe('church');
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('refuses someone who isn’t an organizer, and stores nothing', async () => {
+    session.actor = { kind: 'anonymous' };
+    await send({ theme: 'christmas' }).catch(() => undefined);
+    expect(await stored(mine)).toBeNull();
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

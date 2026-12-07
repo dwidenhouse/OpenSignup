@@ -940,6 +940,11 @@
         "switch": "{count, plural, one {Liste auf <language>{name}</language> umstellen} other {Listen auf <language>{name}</language> umstellen}}",
         "switchNote": "Nur die Texte von OpenSignup selbst ändern sich: Schaltflächen, Meldungen, Datumsangaben und E-Mails. Titel, Aufgaben und Felder, die du geschrieben hast, bleiben, wie sie sind. Wer schon eingetragen ist, sieht ebenfalls die neue Sprache.",
         "switched": "Gespeichert. {count, plural, one {Eine deiner Listen ist offen und jetzt auf <language>{name}</language>.} other {{count, number} deiner Listen sind offen und jetzt alle auf <language>{name}</language>.}}"
+      },
+      "theme": {
+        "legend": "Design",
+        "help": "Farben und Schriften für deine Verwaltungsseiten. Jede Anmeldeliste wählt ihr eigenes Design in ihren Einstellungen.",
+        "save": "Speichern"
       }
     },
     "connectedApps": {

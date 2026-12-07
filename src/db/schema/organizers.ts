@@ -24,6 +24,11 @@ export const organizers = pgTable(
     // language applies and passes over one that hasn't shipped, so a stored
     // value that stops shipping can't break sign-in.
     locale: text('locale'),
+    // The look of the organizer's admin pages: a theme id from
+    // `src/lib/themes.ts`, or null for classic. Validated on the way in
+    // (`updateOrganizerTheme`), and read through `parseTheme`, so a stale
+    // value shows as classic.
+    theme: text('theme'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     lastActiveAt: timestamp('last_active_at', { withTimezone: true }).notNull().defaultNow(),
   },

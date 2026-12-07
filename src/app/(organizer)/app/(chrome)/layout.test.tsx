@@ -8,10 +8,13 @@ import { ship } from '@/i18n/testing/ship';
 import { INSTANCE_NAME } from '@/lib/site-config';
 
 /** The language stored on the signed-in organizer's account. */
-const organizer = vi.hoisted(() => ({ locale: null as string | null }));
+const organizer = vi.hoisted(() => ({
+  locale: null as string | null,
+  theme: null as string | null,
+}));
 vi.mock('@/auth/session', () => ({
-  getOrganizerSession: async () => ({ email: 'pat@example.com', locale: organizer.locale }),
-  requireOrganizerSession: async () => ({ email: 'pat@example.com', locale: organizer.locale }),
+  getOrganizerSession: async () => ({ email: 'pat@example.com', locale: organizer.locale, theme: organizer.theme }),
+  requireOrganizerSession: async () => ({ email: 'pat@example.com', locale: organizer.locale, theme: organizer.theme }),
 }));
 vi.mock('@/auth/sign-out', () => ({ signOutOrganizer: vi.fn() }));
 // English from the catalog; any other language answers with the key it was
@@ -26,6 +29,7 @@ const { default: OrganizerLayout, generateMetadata } = await import('./layout');
 afterEach(() => {
   cleanup();
   organizer.locale = null;
+  organizer.theme = null;
 });
 
 async function renderLayout() {
@@ -63,5 +67,30 @@ describe('the organizer app’s header', () => {
     expect(await generateMetadata()).toEqual({
       title: { default: ask('tabTitle'), template: `%s · ${INSTANCE_NAME}` },
     });
+  });
+});
+
+describe('the organizer app’s theme', () => {
+  it('sets no data-theme for classic or none, which is the default look', async () => {
+    await renderLayout();
+    expect(screen.getByText('Page').closest('[data-theme]')).toBeNull();
+    cleanup();
+    organizer.theme = 'classic';
+    await renderLayout();
+    expect(screen.getByText('Page').closest('[data-theme]')).toBeNull();
+  });
+
+  it.each(['christmas', 'church'])('wraps the header and page in data-theme=%s', async (theme) => {
+    organizer.theme = theme;
+    await renderLayout();
+    const wrapper = screen.getByText('Page').closest('[data-theme]');
+    expect(wrapper).toHaveAttribute('data-theme', theme);
+    expect(wrapper).toContainElement(screen.getByRole('link', { name: 'Help' }));
+  });
+
+  it('treats a stored value that isn’t a theme as classic', async () => {
+    organizer.theme = 'retired-theme';
+    await renderLayout();
+    expect(screen.getByText('Page').closest('[data-theme]')).toBeNull();
   });
 });

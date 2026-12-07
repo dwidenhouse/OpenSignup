@@ -3,6 +3,7 @@ import type { Queryable } from '@/db/client';
 import { organizers } from '@/db/schema/organizers';
 import { type CatalogLocale, isShipped } from '@/i18n/config';
 import { serviceError, type ServiceError } from '@/lib/errors';
+import { THEME_IDS, type ThemeId } from '@/lib/themes';
 import { requireOrganizerId, type Actor } from '@/lib/policy';
 import { err, ok, type Result } from '@/lib/result';
 import { unshippedSignupLocale } from './signups';
@@ -32,4 +33,27 @@ export async function updateOrganizerLocale(
     .returning({ id: organizers.id });
   if (updated.length === 0) return err(serviceError('not_found', 'organizer not found'));
   return ok({ locale });
+}
+
+/**
+ * Saves the theme of the acting organizer's own admin pages. Only a known
+ * theme id is stored (`THEME_IDS`); anything else, an empty value or none
+ * included, is refused with `invalid_input` and leaves the stored theme as it
+ * was. Classic is stored as null, the same as never having chosen.
+ */
+export async function updateOrganizerTheme(
+  db: Queryable,
+  actor: Actor,
+  theme: unknown,
+): Promise<Result<{ theme: ThemeId }, ServiceError>> {
+  const organizerId = requireOrganizerId(actor);
+  const id = THEME_IDS.find((known) => known === theme);
+  if (!id) return err(serviceError('invalid_input', 'unknown theme'));
+  const updated = await db
+    .update(organizers)
+    .set({ theme: id === 'classic' ? null : id })
+    .where(eq(organizers.id, organizerId))
+    .returning({ id: organizers.id });
+  if (updated.length === 0) return err(serviceError('not_found', 'organizer not found'));
+  return ok({ theme: id });
 }
