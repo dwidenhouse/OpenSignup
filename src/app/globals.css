@@ -5,6 +5,54 @@
 @layer base {
   :root {
     color-scheme: light;
+    --c-ink: 11 18 32; /* #0b1220 */
+    --c-ink-muted: 91 100 116; /* #5b6474 */
+    --c-ink-soft: 102 112 133; /* #667085 */
+    --c-brand: 31 111 235; /* #1f6feb */
+    --c-brand-hover: 22 88 196; /* #1658c4 */
+    --c-brand-soft: 219 231 255; /* #dbe7ff */
+    --c-surface: 255 255 255; /* #ffffff */
+    --c-surface-raised: 247 248 250; /* #f7f8fa */
+    --c-surface-sunk: 238 241 245; /* #eef1f5 */
+    --c-success: 24 117 68; /* #187544 */
+    --c-warn: 166 76 8; /* #a64c08 */
+    --c-danger: 190 18 60; /* #be123c */
+    --font-body: var(--font-inter);
+    --font-display: var(--font-inter);
+  }
+
+  [data-theme='christmas'] {
+    --c-ink: 19 35 63; /* #13233f */
+    --c-ink-muted: 74 85 104; /* #4a5568 */
+    --c-ink-soft: 86 96 116; /* #566074 */
+    --c-brand: 31 77 58; /* #1f4d3a */
+    --c-brand-hover: 23 59 44; /* #173b2c */
+    --c-brand-soft: 217 232 223; /* #d9e8df */
+    --c-surface: 251 246 236; /* #fbf6ec */
+    --c-surface-raised: 255 255 255; /* #ffffff */
+    --c-surface-sunk: 240 232 214; /* #f0e8d6 */
+    --c-success: 26 107 60; /* #1a6b3c */
+    --c-warn: 143 69 6; /* #8f4506 */
+    --c-danger: 163 32 47; /* #a3202f */
+    --font-body: var(--font-source-sans);
+    --font-display: var(--font-cormorant);
+  }
+
+  [data-theme='church'] {
+    --c-ink: 19 35 63; /* #13233f */
+    --c-ink-muted: 74 85 104; /* #4a5568 */
+    --c-ink-soft: 86 96 116; /* #566074 */
+    --c-brand: 19 35 63; /* #13233f */
+    --c-brand-hover: 11 22 41; /* #0b1629 */
+    --c-brand-soft: 221 227 238; /* #dde3ee */
+    --c-surface: 251 246 236; /* #fbf6ec */
+    --c-surface-raised: 255 255 255; /* #ffffff */
+    --c-surface-sunk: 241 234 217; /* #f1ead9 */
+    --c-success: 26 107 60; /* #1a6b3c */
+    --c-warn: 143 69 6; /* #8f4506 */
+    --c-danger: 163 32 47; /* #a3202f */
+    --font-body: var(--font-source-sans);
+    --font-display: var(--font-cormorant);
   }
 
   html {
@@ -27,7 +75,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid theme('colors.brand.DEFAULT');
+    outline: 2px solid rgb(var(--c-brand));
     outline-offset: 2px;
     border-radius: 6px;
   }

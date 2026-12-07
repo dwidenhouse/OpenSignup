@@ -9,6 +9,11 @@
       "cookies": "Cookies",
       "source": "Källkod",
       "contact": "Kontakt"
+    },
+    "themes": {
+      "classic": "Klassiskt",
+      "christmas": "Jul",
+      "church": "Enkel kyrka"
     }
   },
   "participant": {

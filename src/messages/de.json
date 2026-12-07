@@ -9,6 +9,11 @@
       "cookies": "Cookies",
       "source": "Quellcode",
       "contact": "Kontakt"
+    },
+    "themes": {
+      "classic": "Klassisch",
+      "christmas": "Weihnachten",
+      "church": "Schlichte Kirche"
     }
   },
   "participant": {

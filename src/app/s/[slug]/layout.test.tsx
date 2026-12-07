@@ -42,7 +42,12 @@ vi.mock('@/i18n/server', async () => {
   };
 });
 // next/font only works inside a Next build.
-vi.mock('@/app/fonts', () => ({ inter: { variable: 'font-inter' } }));
+vi.mock('@/app/fonts', () => ({
+  inter: { variable: 'font-inter' },
+  cormorant: { variable: 'font-cormorant' },
+  cormorantItalic: { variable: 'font-cormorant-italic' },
+  sourceSans: { variable: 'font-source-sans' },
+}));
 // The instance's own links: none, as this repository ships the list.
 vi.mock('@/lib/footer-links', () => ({ FOOTER_LINKS: [] }));
 

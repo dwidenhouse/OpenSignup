@@ -12,6 +12,11 @@ declare const messages: {
       "cookies": "Cookies",
       "source": "Source",
       "contact": "Contact"
+    },
+    "themes": {
+      "classic": "Classic",
+      "christmas": "Christmas",
+      "church": "Simple church"
     }
   },
   "participant": {

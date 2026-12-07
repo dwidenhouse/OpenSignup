@@ -3,7 +3,7 @@ import { openGraphLocale, type CatalogLocale } from '@/i18n/config';
 import { SHARE_IMAGES } from '@/lib/seo';
 import { APP_ORIGIN, INSTANCE_NAME } from '@/lib/site-config';
 import { withSiteName } from '@/lib/tab-title';
-import { inter } from './fonts';
+import { cormorant, cormorantItalic, inter, sourceSans } from './fonts';
 import './globals.css';
 
 // What the root layouts share: `(site)/layout.tsx` (home, help, legal), the
@@ -72,7 +72,16 @@ export const rootViewport: Viewport = {
 /** The `<html>` and `<body>` every root layout renders, in the page's language. */
 export function RootShell({ lang, children }: { lang: CatalogLocale; children: React.ReactNode }) {
   return (
-    <html lang={lang} className={inter.variable} suppressHydrationWarning>
+    <html
+      lang={lang}
+      className={[
+        inter.variable,
+        cormorant.variable,
+        cormorantItalic.variable,
+        sourceSans.variable,
+      ].join(' ')}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen bg-surface text-ink antialiased">{children}</body>
     </html>
   );

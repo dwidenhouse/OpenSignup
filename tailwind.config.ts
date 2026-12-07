@@ -8,35 +8,31 @@ export default {
   corePlugins: { container: false },
   theme: {
     extend: {
+      // Every color is a theme variable (globals.css), as space-separated RGB
+      // channels so opacity modifiers like `bg-danger/10` keep working.
       colors: {
         ink: {
-          DEFAULT: '#0b1220',
-          muted: '#5b6474',
-          // Lightest tone that still meets WCAG AA 4.5:1 for small text on
-          // both `surface` (#fff) and `surface.raised` (#f7f8fa).
-          soft: '#667085',
+          DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)',
+          muted: 'rgb(var(--c-ink-muted) / <alpha-value>)',
+          soft: 'rgb(var(--c-ink-soft) / <alpha-value>)',
         },
         brand: {
-          DEFAULT: '#1f6feb',
-          // Blue buttons darken to this on hover: white on it is 6.5:1.
-          // Brightening them instead drops white text below 4.5:1.
-          hover: '#1658c4',
-          soft: '#dbe7ff',
+          DEFAULT: 'rgb(var(--c-brand) / <alpha-value>)',
+          hover: 'rgb(var(--c-brand-hover) / <alpha-value>)',
+          soft: 'rgb(var(--c-brand-soft) / <alpha-value>)',
         },
         surface: {
-          DEFAULT: '#ffffff',
-          raised: '#f7f8fa',
-          sunk: '#eef1f5',
+          DEFAULT: 'rgb(var(--c-surface) / <alpha-value>)',
+          raised: 'rgb(var(--c-surface-raised) / <alpha-value>)',
+          sunk: 'rgb(var(--c-surface-sunk) / <alpha-value>)',
         },
-        // Dark enough for 4.5:1 as small text on their own 10% tint, as in
-        // StatusPill, over `surface.raised` as well as white.
-        success: '#187544',
-        warn: '#a64c08',
-        danger: '#be123c',
+        success: 'rgb(var(--c-success) / <alpha-value>)',
+        warn: 'rgb(var(--c-warn) / <alpha-value>)',
+        danger: 'rgb(var(--c-danger) / <alpha-value>)',
       },
       fontFamily: {
         sans: [
-          'var(--font-inter)',
+          'var(--font-body)',
           'ui-sans-serif',
           'system-ui',
           '-apple-system',
@@ -45,6 +41,14 @@ export default {
           'Helvetica Neue',
           'Arial',
           'sans-serif',
+        ],
+        display: [
+          'var(--font-display)',
+          'ui-serif',
+          'Georgia',
+          'Cambria',
+          'Times New Roman',
+          'serif',
         ],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
