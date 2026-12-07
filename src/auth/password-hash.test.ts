@@ -36,7 +36,10 @@ describe('password hashes', () => {
   });
 
   it('has a dummy hash that parses at the default cost and matches nothing', async () => {
-    expect(parsePasswordHash(DUMMY_PASSWORD_HASH)).toMatchObject({ ok: true, value: { N: 131_072 } });
+    expect(parsePasswordHash(DUMMY_PASSWORD_HASH)).toMatchObject({
+      ok: true,
+      value: { N: 131_072 },
+    });
     expect(await verifyPassword('', DUMMY_PASSWORD_HASH)).toBe(false);
   });
 

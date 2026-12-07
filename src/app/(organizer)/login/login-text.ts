@@ -34,8 +34,7 @@ export function loginPageText(
 ): LoginPageText {
   if (password) {
     return {
-      heading:
-        destination === 'new_signup' ? t('login.start.heading') : t('heading', { instance }),
+      heading: destination === 'new_signup' ? t('login.start.heading') : t('heading', { instance }),
       connect: destination === 'connect' ? t('login.connect', { instance }) : null,
       intro: withProviders ? t('login.passwordIntroWithProviders') : t('login.passwordIntro'),
     };

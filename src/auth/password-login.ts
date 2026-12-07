@@ -30,9 +30,7 @@ export type PasswordLoginResult =
  * emailed earlier, or one made by POSTing to Auth.js, signs nobody in.
  */
 export function passwordSignInProof(token: string): string {
-  return createHmac('sha256', getEnv().AUTH_SECRET)
-    .update(`password-login:${token}`)
-    .digest('hex');
+  return createHmac('sha256', getEnv().AUTH_SECRET).update(`password-login:${token}`).digest('hex');
 }
 
 export function isPasswordSignInProof(token: string, proof: string): boolean {
@@ -88,14 +86,11 @@ export async function passwordLogin(
       return { ok: false, reason: 'rate_limited' };
     }
     // Cost 0 reads the count without adding to it.
-    const locked =
-      (await chargeRateLimit(db, RateLimits.passwordWrongPerEmail, email, 0)) !== null;
+    const locked = (await chargeRateLimit(db, RateLimits.passwordWrongPerEmail, email, 0)) !== null;
 
     // Always one scrypt, whichever way this is going to end: against the
     // address's own hash when it has one and may sign in, else the dummy.
-    const stored = isOrganizerEmailAllowed(email)
-      ? getOrganizerPasswords().get(email)
-      : undefined;
+    const stored = isOrganizerEmailAllowed(email) ? getOrganizerPasswords().get(email) : undefined;
     const tooLong = input.password.length > MAX_PASSWORD_LENGTH;
     const matches = await verifyPassword(
       tooLong ? '' : input.password,
