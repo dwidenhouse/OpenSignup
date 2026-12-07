@@ -15,6 +15,7 @@ const request = vi.hoisted(() => ({
   maxAgeMinutes: 60,
   realText: false,
 }));
+vi.mock('@/auth/login-mode', () => ({ passwordLoginEnabled: () => false }));
 vi.mock('@/auth/magic-link-expiry', () => ({
   getMagicLinkMaxAgeMinutes: () => request.maxAgeMinutes,
 }));

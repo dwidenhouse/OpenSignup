@@ -23,6 +23,7 @@ const redeemLoginCode = vi.hoisted(() => vi.fn());
 
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }));
 vi.mock('@/auth/config', () => ({ signIn: vi.fn() }));
+vi.mock('@/auth/login-mode', () => ({ passwordLoginEnabled: () => false }));
 vi.mock('@/auth/session', () => ({ getOrganizerSession: async () => null }));
 vi.mock('@/auth/oauth-providers', () => ({ getEnabledOAuthProviders: () => request.providers }));
 vi.mock('@/auth/request-context', () => ({ getCurrentRequestIp: async () => '203.0.113.7' }));

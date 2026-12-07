@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { err, ok } from '@/lib/result';
 import { serviceError } from '@/lib/errors';
 
+vi.mock('@/auth/login-mode', () => ({ passwordLoginEnabled: () => false }));
 const redeem = vi.fn();
 vi.mock('./login-code', () => ({ redeemLoginCode: (...a: unknown[]) => redeem(...a) }));
 const charge = vi.fn();

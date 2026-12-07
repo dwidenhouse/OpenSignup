@@ -114,11 +114,14 @@ describe('passwordLogin', () => {
   });
 
   it('locks an address after 10 wrong passwords, even for the right one', async () => {
-    for (let i = 0; i < 9; i++)
+    for (let i = 0; i < 9; i++) {
       expect(await attempt('pat@example.com', 'wrong'.repeat(3))).toEqual(INVALID);
-    // The ninth wrong one has not locked it yet.
+    }
+    // Nine wrong ones have not locked it yet.
+    forgetShortWindows();
     expect((await attempt('pat@example.com')).ok).toBe(true);
     expect(await attempt('pat@example.com', 'wrong'.repeat(3))).toEqual(INVALID); // the tenth
+    forgetShortWindows();
     expect(await attempt('pat@example.com')).toEqual(INVALID);
   });
 
