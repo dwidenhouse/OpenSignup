@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import config from '../tailwind.config';
+import { THEME_PALETTES } from './lib/themes';
 
 // WCAG 2 contrast ratio between two #rrggbb colours.
 function contrast(a: string, b: string): number {
@@ -24,7 +24,11 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-const { brand } = config.theme.extend.colors;
+// Tailwind's colors are CSS variables now; classic's values live in themes.ts.
+const brand = {
+  DEFAULT: THEME_PALETTES.classic.brand,
+  hover: THEME_PALETTES.classic['brand-hover'],
+};
 
 describe('blue buttons', () => {
   it('keep white text at 4.5:1 or more, at rest and on hover', () => {

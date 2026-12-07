@@ -1,3 +1,5 @@
+import type { Translator } from '@/i18n/translator';
+
 /**
  * The look a page can take. `classic` is the app's original blue palette and
  * the default; the others restyle colors and fonts only.
@@ -17,12 +19,17 @@ export function parseTheme(value: unknown): ThemeId {
   return THEME_IDS.find((id) => id === value) ?? DEFAULT_THEME;
 }
 
-/** Message keys (`common.themes.<id>`) for each theme's label. */
-export const THEME_LABEL_KEYS = {
-  classic: 'classic',
-  christmas: 'christmas',
-  church: 'church',
-} as const satisfies Record<ThemeId, string>;
+/** A theme's label in the reader's language (`common.themes.<id>`). */
+export function themeLabel(t: Translator<'common.themes'>, id: ThemeId): string {
+  switch (id) {
+    case 'classic':
+      return t('classic');
+    case 'christmas':
+      return t('christmas');
+    case 'church':
+      return t('church');
+  }
+}
 
 export const COLOR_TOKENS = [
   'ink',
