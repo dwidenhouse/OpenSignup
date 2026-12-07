@@ -26,7 +26,7 @@ function ChurchDivider() {
     <div
       aria-hidden="true"
       data-theme-header="church"
-      className="container-tight flex items-center gap-3 pt-6"
+      className="container-tight flex items-center gap-3 pt-6 print:hidden"
     >
       <span className="h-px flex-1" style={{ background: '#e3d3ae' }} />
       <svg width="14" height="14" viewBox="0 0 74 74">

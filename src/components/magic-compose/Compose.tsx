@@ -130,7 +130,7 @@ export function Compose({
                 onClick={() => setPrompt(s.body)}
                 className={`group flex flex-col items-start gap-1.5 rounded-2xl border bg-white px-4 pb-3.5 pt-4 text-left transition ${
                   isCurrent
-                    ? 'border-brand shadow-[0_0_0_3px_rgb(31_111_235_/_0.1)]'
+                    ? 'border-brand shadow-[0_0_0_3px_rgb(var(--c-brand)_/_0.1)]'
                     : 'border-surface-sunk hover:bg-surface-raised'
                 }`}
               >

@@ -56,7 +56,7 @@ export default async function ParticipantLayout({
   const embed = isEmbedPath(path);
   const print = isPrintPath(path);
   return (
-    <RootShell lang={locale}>
+    <RootShell lang={locale} theme={print ? undefined : theme}>
       <div
         data-theme={print ? undefined : theme}
         className="flex min-h-[100svh] flex-col bg-surface font-sans text-ink"

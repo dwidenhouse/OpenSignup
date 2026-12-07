@@ -79,7 +79,11 @@ async function renderLayout() {
   const body = document.createElement('div');
   body.innerHTML = sent.body.innerHTML;
   document.body.append(body);
-  return { lang: sent.documentElement.getAttribute('lang'), body };
+  return {
+    lang: sent.documentElement.getAttribute('lang'),
+    htmlTheme: sent.documentElement.getAttribute('data-theme'),
+    body,
+  };
 }
 
 /** The footer's words, as `locale`'s catalog has them. */
@@ -211,6 +215,19 @@ describe('the layout of a signup’s pages', () => {
     },
   );
 
+  it.each([
+    ['classic', null],
+    ['christmas', 'christmas'],
+    ['church', 'church'],
+  ])(
+    'puts theme %s on <html> too, so dialogs portalled under <body> follow it',
+    async (theme, expected) => {
+      storeSignup({ settings: { theme } });
+      const { htmlTheme } = await renderLayout();
+      expect(htmlTheme).toBe(expected);
+    },
+  );
+
   it('is classic for an unknown stored theme', async () => {
     storeSignup({ settings: { theme: 'easter' } });
     const { body } = await renderLayout();
@@ -221,8 +238,9 @@ describe('the layout of a signup’s pages', () => {
     storeSignup({ settings: { theme: 'christmas' } });
     request.path = '/s/snack-duty/print';
     try {
-      const { body } = await renderLayout();
+      const { body, htmlTheme } = await renderLayout();
       expect(body.querySelector('[data-theme]')).toBeNull();
+      expect(htmlTheme).toBeNull();
     } finally {
       request.path = '/s/snack-duty';
     }

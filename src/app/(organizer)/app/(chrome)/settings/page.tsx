@@ -276,10 +276,16 @@ function OrganizerThemeForm({
       <form key={current} action={setOrganizerThemeAction} className="flex flex-col gap-4">
         <fieldset>
           <legend className="font-medium">{t('theme.legend')}</legend>
-          <div className="mt-2 flex flex-col gap-2" aria-describedby="organizer-theme-help">
+          <div className="mt-2 flex flex-col gap-2">
             {THEME_IDS.map((id) => (
               <label key={id} className="flex items-center gap-2 text-sm">
-                <input type="radio" name="theme" value={id} defaultChecked={id === current} />
+                <input
+                  type="radio"
+                  name="theme"
+                  value={id}
+                  defaultChecked={id === current}
+                  aria-describedby="organizer-theme-help"
+                />
                 <span>{themeLabel(labels, id)}</span>
               </label>
             ))}

@@ -1,5 +1,6 @@
 import { getOrganizerSession } from '@/auth/session';
 import { localeOfOrganizer } from '@/i18n/locale';
+import { parseTheme } from '@/lib/themes';
 import { RootShell, rootMetadata, rootViewport } from '../../root-shell';
 
 export const metadata = rootMetadata;
@@ -25,5 +26,10 @@ export const viewport = rootViewport;
  * root layouts, which loads the whole page.
  */
 export default async function OrganizerAppLayout({ children }: { children: React.ReactNode }) {
-  return <RootShell lang={localeOfOrganizer(await getOrganizerSession())}>{children}</RootShell>;
+  const session = await getOrganizerSession();
+  return (
+    <RootShell lang={localeOfOrganizer(session)} theme={parseTheme(session?.theme)}>
+      {children}
+    </RootShell>
+  );
 }

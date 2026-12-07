@@ -3,6 +3,7 @@ import { openGraphLocale, type CatalogLocale } from '@/i18n/config';
 import { SHARE_IMAGES } from '@/lib/seo';
 import { APP_ORIGIN, INSTANCE_NAME } from '@/lib/site-config';
 import { withSiteName } from '@/lib/tab-title';
+import type { ThemeId } from '@/lib/themes';
 import { cormorant, cormorantItalic, inter, sourceSans } from './fonts';
 import './globals.css';
 
@@ -70,10 +71,24 @@ export const rootViewport: Viewport = {
 };
 
 /** The `<html>` and `<body>` every root layout renders, in the page's language. */
-export function RootShell({ lang, children }: { lang: CatalogLocale; children: React.ReactNode }) {
+/**
+ * `theme` goes on `<html>`, not only on a wrapper, so what renders outside the
+ * page's own tree (dialog portals under `<body>`, the body's background on
+ * overscroll) follows it too. Classic, or none, sets no attribute.
+ */
+export function RootShell({
+  lang,
+  theme,
+  children,
+}: {
+  lang: CatalogLocale;
+  theme?: ThemeId;
+  children: React.ReactNode;
+}) {
   return (
     <html
       lang={lang}
+      data-theme={theme && theme !== 'classic' ? theme : undefined}
       className={[
         inter.variable,
         cormorant.variable,
@@ -82,7 +97,7 @@ export function RootShell({ lang, children }: { lang: CatalogLocale; children: R
       ].join(' ')}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-surface text-ink antialiased">{children}</body>
+      <body className="min-h-screen bg-surface font-sans text-ink antialiased">{children}</body>
     </html>
   );
 }
