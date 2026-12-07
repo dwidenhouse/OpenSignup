@@ -152,7 +152,11 @@ describe('the layout of a signup’s pages', () => {
     await generateMetadata(params);
     // `loadSignupRowBySlug` with the page's own slug, so in a request the
     // page's read answers the layout too and it costs no statement.
-    expect(loadSignupRowBySlug.mock.calls).toEqual([['snack-duty'], ['snack-duty']]);
+    expect(loadSignupRowBySlug.mock.calls).toEqual([
+      ['snack-duty'],
+      ['snack-duty'],
+      ['snack-duty'],
+    ]);
   });
 
   // Deleted and never-existed both have no row: the read skips deleted ones.

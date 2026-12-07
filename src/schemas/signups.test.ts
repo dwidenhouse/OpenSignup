@@ -172,8 +172,8 @@ describe('visibility', () => {
 });
 
 describe('theme setting', () => {
-  it('defaults to classic', () => {
-    expect(SignupSettingsSchema.parse({}).theme).toBe('classic');
+  it('is classic when missing (no default advertised, so a sparse update keeps the stored one)', () => {
+    expect(SignupSettingsSchema.parse({}).theme).toBeUndefined();
     expect(signupTheme(undefined)).toBe('classic');
     expect(signupTheme({})).toBe('classic');
   });
@@ -186,6 +186,7 @@ describe('theme setting', () => {
   it.each(['easter', '', 7, null, {}])('reads a stored %j as classic, without failing', (theme) => {
     const parsed = SignupSettingsSchema.safeParse({ requireEmail: false, theme });
     expect(parsed.success).toBe(true);
+    expect(parsed.success && parsed.data.theme).toBeUndefined();
     expect(signupTheme({ theme })).toBe('classic');
   });
 });

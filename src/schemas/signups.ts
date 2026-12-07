@@ -62,7 +62,7 @@ export const SignupSettingsSchema = z
      * stale or hand-edited value can't break the page or the next save. Read
      * it with `signupTheme`.
      */
-    theme: z.enum(THEME_IDS).default(DEFAULT_THEME).catch(DEFAULT_THEME),
+    theme: z.enum(THEME_IDS).optional().catch(undefined),
   })
   .default({});
 
@@ -90,7 +90,7 @@ export function requiresEmail(settings: unknown): boolean {
 /** The theme of a signup's public pages: classic when missing, unknown or unparseable. */
 export function signupTheme(settings: unknown): ThemeId {
   const parsed = SignupSettingsSchema.safeParse(settings ?? {});
-  return parsed.success ? parsed.data.theme : DEFAULT_THEME;
+  return parsed.success ? (parsed.data.theme ?? DEFAULT_THEME) : DEFAULT_THEME;
 }
 
 /**
