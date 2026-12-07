@@ -16,7 +16,9 @@ describe('ThemeHeader', () => {
     const svgs = [...container.querySelectorAll('svg')];
     expect(svgs.length).toBeGreaterThan(0);
     for (const svg of svgs) {
-      expect(svg.getAttribute('aria-hidden') === 'true' || svg.closest('[aria-hidden="true"]')).toBeTruthy();
+      expect(
+        svg.getAttribute('aria-hidden') === 'true' || svg.closest('[aria-hidden="true"]'),
+      ).toBeTruthy();
     }
   });
 

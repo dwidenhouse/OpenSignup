@@ -195,14 +195,17 @@ describe('the layout of a signup’s pages', () => {
     },
   );
 
-  it.each(['classic', 'christmas', 'church'])('sets data-theme=%s around page and footer', async (theme) => {
-    storeSignup({ settings: { theme } });
-    const { body } = await renderLayout();
-    const themed = body.querySelector('[data-theme]');
-    expect(themed?.getAttribute('data-theme')).toBe(theme);
-    expect(themed?.contains(within(body).getByRole('main'))).toBe(true);
-    expect(themed?.querySelector('nav')).not.toBeNull();
-  });
+  it.each(['classic', 'christmas', 'church'])(
+    'sets data-theme=%s around page and footer',
+    async (theme) => {
+      storeSignup({ settings: { theme } });
+      const { body } = await renderLayout();
+      const themed = body.querySelector('[data-theme]');
+      expect(themed?.getAttribute('data-theme')).toBe(theme);
+      expect(themed?.contains(within(body).getByRole('main'))).toBe(true);
+      expect(themed?.querySelector('nav')).not.toBeNull();
+    },
+  );
 
   it('is classic for an unknown stored theme', async () => {
     storeSignup({ settings: { theme: 'easter' } });

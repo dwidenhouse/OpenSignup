@@ -81,10 +81,7 @@ function ChristmasHeader() {
       </div>
       <blockquote className="relative mx-auto mt-3 max-w-xl text-center">
         <p className="font-display text-xl italic leading-snug">{`“${CHRISTMAS_VERSE}”`}</p>
-        <footer
-          className="mt-1.5 text-xs uppercase tracking-[0.12em]"
-          style={{ color: '#c9b98f' }}
-        >
+        <footer className="mt-1.5 text-xs uppercase tracking-[0.12em]" style={{ color: '#c9b98f' }}>
           {CHRISTMAS_VERSE_REF}
         </footer>
       </blockquote>
