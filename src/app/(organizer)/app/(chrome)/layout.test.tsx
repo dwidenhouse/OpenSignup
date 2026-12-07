@@ -13,8 +13,16 @@ const organizer = vi.hoisted(() => ({
   theme: null as string | null,
 }));
 vi.mock('@/auth/session', () => ({
-  getOrganizerSession: async () => ({ email: 'pat@example.com', locale: organizer.locale, theme: organizer.theme }),
-  requireOrganizerSession: async () => ({ email: 'pat@example.com', locale: organizer.locale, theme: organizer.theme }),
+  getOrganizerSession: async () => ({
+    email: 'pat@example.com',
+    locale: organizer.locale,
+    theme: organizer.theme,
+  }),
+  requireOrganizerSession: async () => ({
+    email: 'pat@example.com',
+    locale: organizer.locale,
+    theme: organizer.theme,
+  }),
 }));
 vi.mock('@/auth/sign-out', () => ({ signOutOrganizer: vi.fn() }));
 // English from the catalog; any other language answers with the key it was
