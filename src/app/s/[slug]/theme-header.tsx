@@ -6,6 +6,7 @@ const NAVY = '#0f1d36';
 /** The verse on the Christmas header, King James Version. Kept in English in every language. */
 export const CHRISTMAS_VERSE =
   'For unto you is born this day in the city of David a Saviour, which is Christ the Lord.';
+const QUOTED_VERSE = `\u201C${CHRISTMAS_VERSE}\u201D`;
 export const CHRISTMAS_VERSE_REF = 'Luke 2:11';
 
 /**
