@@ -8,7 +8,11 @@ import type { OrganizerSession } from '../organizer-session';
  */
 export function sessionOf(
   actor: Actor | undefined,
-  extra: { defaultWorkspaceId?: string | null; locale?: string | null } = {},
+  extra: {
+    defaultWorkspaceId?: string | null;
+    locale?: string | null;
+    theme?: string | null;
+  } = {},
 ): OrganizerSession | null {
   if (actor?.kind !== 'organizer') return null;
   return {
@@ -17,6 +21,7 @@ export function sessionOf(
     name: null,
     defaultWorkspaceId: extra.defaultWorkspaceId ?? null,
     locale: extra.locale ?? null,
+    theme: extra.theme ?? null,
     memberships: actor.workspaceIds.map((workspaceId) => {
       const role = actor.workspaceRoles[workspaceId];
       if (!role) throw new Error(`sessionOf: no role for ${workspaceId}`);

@@ -944,7 +944,7 @@
       "theme": {
         "legend": "Design",
         "help": "Farben und Schriften für deine Verwaltungsseiten. Jede Anmeldeliste wählt ihr eigenes Design in ihren Einstellungen.",
-        "save": "Speichern"
+        "save": "Design speichern"
       }
     },
     "connectedApps": {

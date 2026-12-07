@@ -947,7 +947,7 @@ declare const messages: {
       "theme": {
         "legend": "Theme",
         "help": "Colors and fonts for your admin pages. Each sign-up sheet picks its own theme in its settings.",
-        "save": "Save"
+        "save": "Save theme"
       }
     },
     "connectedApps": {

@@ -944,7 +944,7 @@
       "theme": {
         "legend": "Tema",
         "help": "Färger och typsnitt för dina administrationssidor. Varje anmälningslista väljer sitt eget tema i sina inställningar.",
-        "save": "Spara"
+        "save": "Spara tema"
       }
     },
     "connectedApps": {

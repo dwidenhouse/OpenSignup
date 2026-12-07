@@ -372,7 +372,13 @@ describe('setOrganizerThemeAction (db)', () => {
   it('refuses an unknown theme, an empty one or none, and keeps the stored one', async () => {
     await send({ theme: 'church' });
     revalidatePath.mockClear();
-    for (const fields of [{ theme: 'neon' }, { theme: 'Church' }, { theme: '' }, {}]) {
+    const bad: Record<string, string>[] = [
+      { theme: 'neon' },
+      { theme: 'Church' },
+      { theme: '' },
+      {},
+    ];
+    for (const fields of bad) {
       expect(await send(fields)).toBe('/app/settings?error=invalid_input');
     }
     expect(await stored(mine)).toBe('church');
