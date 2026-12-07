@@ -92,7 +92,9 @@ export function parseSiteConfig(
   const hideEmail = raw.NEXT_PUBLIC_HIDE_SUPPORT_EMAIL?.trim().toLowerCase() === 'true';
   // When hidden the address is never read, so it may be unset (and is dropped
   // if set), and nothing downstream can render it.
-  const parsed = (hideEmail ? schema.extend({ NEXT_PUBLIC_SUPPORT_EMAIL: z.undefined() }) : schema).safeParse({
+  const parsed = (
+    hideEmail ? schema.extend({ NEXT_PUBLIC_SUPPORT_EMAIL: z.undefined() }) : schema
+  ).safeParse({
     NEXT_PUBLIC_INSTANCE_NAME: raw.NEXT_PUBLIC_INSTANCE_NAME,
     NEXT_PUBLIC_SUPPORT_EMAIL: hideEmail ? undefined : raw.NEXT_PUBLIC_SUPPORT_EMAIL,
     NEXT_PUBLIC_SOURCE_URL: raw.NEXT_PUBLIC_SOURCE_URL,

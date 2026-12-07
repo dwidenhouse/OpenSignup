@@ -197,8 +197,7 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold tracking-tight">Contact</h2>
         <p>
           Questions about these terms, or to report a signup you think breaks them or the law:{' '}
-          {HIDE_SUPPORT_EMAIL ? <>contact {operatorLabel()}</> : <ContactEmail />}
-          .
+          {HIDE_SUPPORT_EMAIL ? <>contact {operatorLabel()}</> : <ContactEmail />}.
         </p>
       </section>
     </>
