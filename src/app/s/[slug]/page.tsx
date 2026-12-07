@@ -1,3 +1,4 @@
+import { signupTheme } from '@/schemas/signups';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { permanentRedirect } from 'next/navigation';
@@ -20,7 +21,7 @@ import { loadPublicSignup } from '@/services/signups.cached';
 import { signupNotShownPage } from './not-shown';
 import { organizerBarSignupId } from './organizer-bar';
 import { OrganizerStrip } from './organizer-strip';
-import { signupLocaleForSlug, signupThemeForSlug } from './signup-locale';
+import { signupLocaleForSlug } from './signup-locale';
 import { toSignupViewProps } from './public-signup';
 import SignupView from './signup-view';
 import { ThemeHeader } from './theme-header';
@@ -143,7 +144,8 @@ export default async function PublicSignupPage({ params, searchParams }: PagePro
 
   // The organizer strip sits above <main>, so the page under it is exactly
   // what participants see.
-  const theme = await signupThemeForSlug(slug);
+  // From the signup already loaded: no second read of the row.
+  const theme = signupTheme(sig.settings);
   return (
     <>
       {strip}
