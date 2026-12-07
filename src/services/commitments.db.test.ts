@@ -595,7 +595,9 @@ describe('updateOwnCommitment swap (db)', () => {
     ).catch((e: unknown) => e);
     expect(refused).toMatchObject({ serviceError: { code: 'conflict' } });
     // Hardening: a duplicate never names the existing commitment.
-    expect((refused as { serviceError: { details?: unknown } }).serviceError.details).toBeUndefined();
+    expect(
+      (refused as { serviceError: { details?: unknown } }).serviceError.details,
+    ).toBeUndefined();
 
     const [row] = await fx.db
       .select({ status: commitments.status })
