@@ -20,9 +20,10 @@ import { loadPublicSignup } from '@/services/signups.cached';
 import { signupNotShownPage } from './not-shown';
 import { organizerBarSignupId } from './organizer-bar';
 import { OrganizerStrip } from './organizer-strip';
-import { signupLocaleForSlug } from './signup-locale';
+import { signupLocaleForSlug, signupThemeForSlug } from './signup-locale';
 import { toSignupViewProps } from './public-signup';
 import SignupView from './signup-view';
+import { ThemeHeader } from './theme-header';
 
 type PageParams = { params: Promise<{ slug: string }> };
 type PageProps = PageParams & {
@@ -142,9 +143,11 @@ export default async function PublicSignupPage({ params, searchParams }: PagePro
 
   // The organizer strip sits above <main>, so the page under it is exactly
   // what participants see.
+  const theme = await signupThemeForSlug(slug);
   return (
     <>
       {strip}
+      <ThemeHeader theme={theme} />
       <main lang={locale} className="flex min-h-[100svh] flex-col pb-24 pt-10 sm:pt-14">
         {/* Brand mark only. The old "· Public signup" segment told participants
           nothing actionable — they arrive from a shared link, and the title and

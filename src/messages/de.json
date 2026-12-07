@@ -384,6 +384,11 @@
         "requiredHelpReminders": "Alle bekommen per E-Mail ihren Link zum Ändern oder Austragen und {hours, plural, =24 {am Tag vor} one {# Stunde vor} other {# Stunden vor}} ihrer Aufgabe eine Erinnerung.",
         "optionalHelp": "Teilnehmende können das E-Mail-Feld leer lassen. Dann bekommen sie keine E-Mails, auch keine Erinnerungen, und müssen sich ihren Link selbst speichern. Geht er verloren, können sie sich neu eintragen, und du kannst den alten Eintrag im Tab „Einträge“ entfernen."
       },
+      "theme": {
+        "title": "Design",
+        "legend": "Aussehen der Anmeldeseite",
+        "help": "Ändert Farben und Schriften der Seite, auf der sich Teilnehmende eintragen. Das gedruckte Blatt bleibt immer schlicht."
+      },
       "language": {
         "title": "Sprache",
         "legend": "Sprache der Liste",

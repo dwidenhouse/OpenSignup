@@ -195,6 +195,44 @@ describe('the layout of a signup’s pages', () => {
     },
   );
 
+  it.each(['classic', 'christmas', 'church'])('sets data-theme=%s around page and footer', async (theme) => {
+    storeSignup({ settings: { theme } });
+    const { body } = await renderLayout();
+    const themed = body.querySelector('[data-theme]');
+    expect(themed?.getAttribute('data-theme')).toBe(theme);
+    expect(themed?.contains(within(body).getByRole('main'))).toBe(true);
+    expect(themed?.querySelector('nav')).not.toBeNull();
+  });
+
+  it('is classic for an unknown stored theme', async () => {
+    storeSignup({ settings: { theme: 'easter' } });
+    const { body } = await renderLayout();
+    expect(body.querySelector('[data-theme]')?.getAttribute('data-theme')).toBe('classic');
+  });
+
+  it('keeps the printed sheet plain: no data-theme', async () => {
+    storeSignup({ settings: { theme: 'christmas' } });
+    request.path = '/s/snack-duty/print';
+    try {
+      const { body } = await renderLayout();
+      expect(body.querySelector('[data-theme]')).toBeNull();
+    } finally {
+      request.path = '/s/snack-duty';
+    }
+  });
+
+  it('colors the embed but keeps it free of header art', async () => {
+    storeSignup({ settings: { theme: 'christmas' } });
+    request.path = '/s/snack-duty/embed';
+    try {
+      const { body } = await renderLayout();
+      expect(body.querySelector('[data-theme]')?.getAttribute('data-theme')).toBe('christmas');
+      expect(body.querySelector('[data-theme-header]')).toBeNull();
+    } finally {
+      request.path = '/s/snack-duty';
+    }
+  });
+
   it('leaves the footer off a signup’s embed, shown inside another website', async () => {
     storeSignup();
     request.path = '/s/snack-duty/embed';

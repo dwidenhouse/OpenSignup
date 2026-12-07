@@ -387,6 +387,11 @@ declare const messages: {
         "requiredHelpReminders": "We email everyone their link to change or cancel, and a reminder {hours, plural, =24 {the day before} one {# hour before} other {# hours before}} their slot.",
         "optionalHelp": "People can leave it blank. They get no emails, not even reminders, so they need to save their link. If they lose it, they can sign up again and you can remove the old one on the Responses tab."
       },
+      "theme": {
+        "title": "Theme",
+        "legend": "Look of the signup page",
+        "help": "Changes the colors and fonts of the page people sign up on. The printed sheet always stays plain."
+      },
       "language": {
         "title": "Language",
         "legend": "Signup language",

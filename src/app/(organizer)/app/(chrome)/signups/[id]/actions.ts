@@ -1,5 +1,6 @@
 'use server';
 
+import { parseTheme } from '@/lib/themes';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getDb } from '@/db/client';
@@ -174,6 +175,13 @@ export async function saveSignupSettingsAction(signupId: string, formData: FormD
   const requireEmail = formData.get('requireEmail') === 'optional' ? 'optional' : 'required';
   if (requireEmail !== formData.get('requireEmailShown')) {
     settings.requireEmail = requireEmail === 'required';
+  }
+  if (formData.has('themeShown')) {
+    const theme = formData.get('theme');
+    if (theme !== formData.get('themeShown')) {
+      // Only a known theme is stored: anything else is classic.
+      settings.theme = parseTheme(theme);
+    }
   }
   if (formData.has('localeShown')) {
     const locale = formData.get('locale');

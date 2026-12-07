@@ -1,3 +1,4 @@
+import { DEFAULT_THEME, THEME_IDS, type ThemeId } from '@/lib/themes';
 import { z } from 'zod';
 import type { ZodIssueReasons } from '@/lib/errors';
 import {
@@ -55,6 +56,13 @@ export const SignupSettingsSchema = z
      * unless it has shipped to participants.
      */
     locale: z.string().max(35).optional().catch(undefined),
+    /**
+     * The look of the signup's public pages (`@/lib/themes`). Lenient like
+     * `locale`: a stored value that isn't a known theme reads as classic, so a
+     * stale or hand-edited value can't break the page or the next save. Read
+     * it with `signupTheme`.
+     */
+    theme: z.enum(THEME_IDS).default(DEFAULT_THEME).catch(DEFAULT_THEME),
   })
   .default({});
 
@@ -77,6 +85,12 @@ export type StoredSignupSettings = Partial<SignupSettings>;
 export function requiresEmail(settings: unknown): boolean {
   const parsed = SignupSettingsSchema.safeParse(settings ?? {});
   return parsed.success ? parsed.data.requireEmail : true;
+}
+
+/** The theme of a signup's public pages: classic when missing, unknown or unparseable. */
+export function signupTheme(settings: unknown): ThemeId {
+  const parsed = SignupSettingsSchema.safeParse(settings ?? {});
+  return parsed.success ? parsed.data.theme : DEFAULT_THEME;
 }
 
 /**

@@ -203,7 +203,7 @@ export function SignupViewBody(props: SignupViewProps) {
             'showcase' mode the card is embedded in a page that already has its
             own h1 (the marketing headline), and a second h1 is an SEO defect —
             demote to h2 there. Styling is identical either way. */}
-        <Title className="text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">
+        <Title className="font-display text-3xl font-semibold tracking-tight [overflow-wrap:anywhere]">
           {signup.title}
         </Title>
         {signup.description ? (

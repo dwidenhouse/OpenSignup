@@ -302,6 +302,28 @@ describe('saveSignupSettingsAction (db)', () => {
   });
 
   // The write guard throws for a viewer rather than returning a Result.
+  it('saves a chosen theme, and only a changed one', async () => {
+    const form = settingsForm({ requireEmail: 'required', requireEmailShown: 'required' });
+    form.set('themeShown', 'classic');
+    form.set('theme', 'christmas');
+    expect(await save(form)).toBe(`${settingsUrl()}?saved=1`);
+    expect((await stored()).theme).toBe('christmas');
+
+    const unchanged = settingsForm({ requireEmail: 'required', requireEmailShown: 'required' });
+    unchanged.set('themeShown', 'church');
+    unchanged.set('theme', 'church');
+    await save(unchanged);
+    expect((await stored()).theme).toBe('christmas');
+  });
+
+  it('never stores a theme that isn’t one of ours', async () => {
+    const form = settingsForm({ requireEmail: 'required', requireEmailShown: 'required' });
+    form.set('themeShown', 'classic');
+    form.set('theme', '<script>alert(1)</script>');
+    await save(form);
+    expect((await stored()).theme ?? 'classic').toBe('classic');
+  });
+
   it('refuses a viewer by code, not the service text, and writes nothing, changed or not', async () => {
     const before = await stored();
     const updatesBefore = await updates();

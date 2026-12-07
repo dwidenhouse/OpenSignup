@@ -323,6 +323,11 @@
         "requiredHelpReminders": "Alla får ett mejl med sin länk för att ändra eller avboka, och en påminnelse {hours, plural, =24 {dagen före} one {# timme före} other {# timmar före}} sitt pass.",
         "optionalHelp": "Deltagarna kan lämna e-postfältet tomt. Då får de inga mejl, inte ens påminnelser, så de behöver spara sin länk. Om de tappar bort den kan de anmäla sig igen, och du kan ta bort den gamla anmälan på fliken Anmälningar."
       },
+      "theme": {
+        "title": "Tema",
+        "legend": "Signup-sidans utseende",
+        "help": "Ändrar färger och typsnitt på sidan som deltagarna anmäler sig på. Den utskrivna listan förblir alltid enkel."
+      },
       "language": {
         "title": "Språk",
         "legend": "Anmälningslistans språk",

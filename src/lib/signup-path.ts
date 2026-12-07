@@ -40,3 +40,8 @@ export function slugFromSignupPath(path: string | null): string | null {
 export function isEmbedPath(path: string | null): boolean {
   return slugFromSignupPath(path) !== null && /^\/s\/[^/]+\/embed$/.test(path ?? '');
 }
+
+/** Whether a public signup path is a signup's printed sheet (`/s/<slug>/print`). */
+export function isPrintPath(path: string | null): boolean {
+  return slugFromSignupPath(path) !== null && /^\/s\/[^/]+\/print$/.test(path ?? '');
+}

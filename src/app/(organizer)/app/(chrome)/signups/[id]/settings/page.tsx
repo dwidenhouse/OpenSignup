@@ -12,7 +12,8 @@ import { REMINDER_LEAD_HOURS } from '@/lib/reminder-lead';
 import { runAgainEntryPoint, type RunAgainEntryPoint } from '@/lib/run-again';
 import { MIN_DATE_YEAR } from '@/lib/reminder-fields';
 import { TITLE_MAX_LENGTH, TITLE_MIN_LENGTH } from '@/lib/signup-limits';
-import { requiresEmail, sendsReminders } from '@/schemas/signups';
+import { requiresEmail, sendsReminders, signupTheme } from '@/schemas/signups';
+import { THEME_IDS, themeLabel, type ThemeId } from '@/lib/themes';
 import { loadSignupForOrganizer } from '@/services/signups.cached';
 import { trackOrganizerView } from '@/lib/view-tracker';
 import { FormError } from '@/components/ui/form-error';
@@ -35,6 +36,7 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
   if (!result.ok) return null;
   const sig = result.value;
   const requireEmail = requiresEmail(sig.settings);
+  const theme = signupTheme(sig.settings);
   // The field reminders count from, or null when the slots have no date.
   const { dateField } = findReminderFields(sig.settings, sig.fields);
   const reminders = dateField ? { on: sendsReminders(sig.settings), label: dateField.label } : null;
@@ -80,7 +82,7 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
           value it was shown with, so Save sends only what changed
           (`saveSignupSettingsAction`). */}
       <form
-        key={`${requireEmail}-${current ?? ''}`}
+        key={`${requireEmail}-${theme}-${current ?? ''}`}
         action={saveSignupSettingsAction.bind(null, id)}
         className="flex flex-col gap-4 rounded-xl border border-surface-sunk bg-white p-6"
       >
@@ -139,6 +141,7 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
             </p>
           </fieldset>
         </section>
+        <ThemeSection current={theme} t={t} labels={getServerTranslator(locale, 'common.themes')} />
         {current ? <SignupLanguageSection current={current} t={t} /> : null}
         <div className="flex flex-wrap items-center gap-3">
           <AsyncSubmitButton
@@ -211,6 +214,53 @@ export default async function SettingsTab({ params, searchParams }: PageParams) 
  */
 function signupLanguage(stored: unknown): CatalogLocale | null {
   return offersLanguageChoice() ? localeOfSignup(stored) : null;
+}
+
+/**
+ * The Settings tab's "Theme": the look of the signup's public pages, a
+ * section of the tab's one form, saved by its Save. Colors and fonts only.
+ */
+function ThemeSection({
+  current,
+  t,
+  labels,
+}: {
+  current: ThemeId;
+  t: Translator<'organizer.signupSettings'>;
+  labels: Translator<'common.themes'>;
+}) {
+  return (
+    <section
+      aria-labelledby="signup-theme-heading"
+      className="space-y-3 border-t border-surface-sunk pt-4"
+    >
+      <h2 id="signup-theme-heading" className="text-sm font-semibold">
+        {t('theme.title')}
+      </h2>
+      <fieldset>
+        <legend className="text-sm font-medium">{t('theme.legend')}</legend>
+        <input type="hidden" name="themeShown" value={current} />
+        <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+          {THEME_IDS.map((id) => (
+            <label key={id} className="flex cursor-pointer items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="theme"
+                value={id}
+                defaultChecked={id === current}
+                aria-describedby="signup-theme-help"
+                className="h-4 w-4 accent-brand"
+              />
+              {themeLabel(labels, id)}
+            </label>
+          ))}
+        </div>
+        <p id="signup-theme-help" className="mt-2 text-sm text-ink-muted">
+          {t('theme.help')}
+        </p>
+      </fieldset>
+    </section>
+  );
 }
 
 /**

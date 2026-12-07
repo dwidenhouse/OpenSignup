@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { SiteFooter } from '@/components/site-footer';
 import { openGraphLocale } from '@/i18n/config';
-import { isEmbedPath, SIGNUP_PATH_HEADER } from '@/lib/signup-path';
+import { isEmbedPath, isPrintPath, SIGNUP_PATH_HEADER } from '@/lib/signup-path';
 import { RootShell, rootMetadata, rootViewport } from '../../root-shell';
-import { signupLocaleForSlug } from './signup-locale';
+import { signupLocaleForSlug, signupThemeForSlug } from './signup-locale';
 
 export const viewport = rootViewport;
 
@@ -37,19 +37,30 @@ export async function generateMetadata({ params }: LayoutParams): Promise<Metada
  * A signup's embed (`/s/[slug]/embed`), shown inside another website's page,
  * gets no footer. A root layout can't be swapped out by a nested one, so it
  * asks the path the middleware copies into a header.
+ *
+ * The signup's theme (`data-theme`, colors and fonts) is set on the wrapper
+ * around the page and the footer. Paper stays classic: the printed sheet
+ * gets no `data-theme`.
  */
 export default async function ParticipantLayout({
   children,
   params,
 }: LayoutParams & { children: React.ReactNode }) {
-  const [locale, requestHeaders] = await Promise.all([
-    signupLocaleForSlug((await params).slug),
+  const { slug } = await params;
+  const [locale, theme, requestHeaders] = await Promise.all([
+    signupLocaleForSlug(slug),
+    signupThemeForSlug(slug),
     headers(),
   ]);
-  const embed = isEmbedPath(requestHeaders.get(SIGNUP_PATH_HEADER));
+  const path = requestHeaders.get(SIGNUP_PATH_HEADER);
+  const embed = isEmbedPath(path);
+  const print = isPrintPath(path);
   return (
     <RootShell lang={locale}>
-      <div className="flex min-h-[100svh] flex-col bg-surface text-ink">
+      <div
+        data-theme={print ? undefined : theme}
+        className="flex min-h-[100svh] flex-col bg-surface font-sans text-ink"
+      >
         <div className="flex-1">{children}</div>
         {/* Not on paper: a printed sheet (./print) carries its own line. */}
         {embed ? null : (

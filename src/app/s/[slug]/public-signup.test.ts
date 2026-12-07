@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toPublicSignup } from './public-signup';
+import { toPublicSignup, toSignupViewSignup } from './public-signup';
 
 // A row as getPublicSignup loads it, with every server-only column filled in,
 // so a key that leaks shows up in the lists below.
@@ -128,5 +128,19 @@ describe('toPublicSignup', () => {
     expect(toPublicSignup({ ...ROW, description: '  Bring a dish \n' }, 'en').description).toBe(
       'Bring a dish',
     );
+  });
+});
+
+describe('the theme in the public signup', () => {
+  it('adds no field: the theme id stays on the server and reaches the page as markup', () => {
+    const base = {
+      title: 'Snack duty',
+      description: 'x',
+      status: 'open' as const,
+      closesAt: null,
+    };
+    expect(
+      Object.keys(toSignupViewSignup({ ...base, settings: { theme: 'christmas' } })).sort(),
+    ).toEqual(Object.keys(toSignupViewSignup({ ...base, settings: {} })).sort());
   });
 });

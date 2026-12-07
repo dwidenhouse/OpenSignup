@@ -2,6 +2,8 @@ import { headers } from 'next/headers';
 import type { CatalogLocale } from '@/i18n/config';
 import { localeOfSignup } from '@/i18n/locale';
 import { SIGNUP_PATH_HEADER, slugFromSignupPath } from '@/lib/signup-path';
+import { signupTheme } from '@/schemas/signups';
+import type { ThemeId } from '@/lib/themes';
 import { loadSignupRowBySlug } from '@/services/signups.cached';
 
 /**
@@ -36,4 +38,15 @@ export async function signupLocaleForSlug(slug: string): Promise<CatalogLocale> 
 export async function requestedSignupLocale(): Promise<CatalogLocale> {
   const slug = slugFromSignupPath((await headers()).get(SIGNUP_PATH_HEADER));
   return slug === null ? localeOfSignup(undefined) : signupLocaleForSlug(slug);
+}
+
+/**
+ * The theme of the signup at `slug`, for the layout's `data-theme` and the
+ * page's header. Read through the same cached row as the locale, so it costs
+ * no statement, and only the theme id leaves here. A deleted or unknown slug
+ * is classic.
+ */
+export async function signupThemeForSlug(slug: string): Promise<ThemeId> {
+  const row = await loadSignupRowBySlug(slug);
+  return signupTheme(row?.settings);
 }

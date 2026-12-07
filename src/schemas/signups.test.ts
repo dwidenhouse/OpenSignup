@@ -5,6 +5,7 @@ import {
   SignupUpdateInputSchema,
   requiresEmail,
   sendsReminders,
+  signupTheme,
 } from './signups';
 
 describe('requiresEmail', () => {
@@ -167,5 +168,24 @@ describe('visibility', () => {
 
   it('accepts an update that leaves visibility out', () => {
     expect(SignupUpdateInputSchema.safeParse({ title: 'New' }).success).toBe(true);
+  });
+});
+
+describe('theme setting', () => {
+  it('defaults to classic', () => {
+    expect(SignupSettingsSchema.parse({}).theme).toBe('classic');
+    expect(signupTheme(undefined)).toBe('classic');
+    expect(signupTheme({})).toBe('classic');
+  });
+
+  it.each(['classic', 'christmas', 'church'])('keeps %s', (theme) => {
+    expect(SignupSettingsSchema.parse({ theme }).theme).toBe(theme);
+    expect(signupTheme({ theme })).toBe(theme);
+  });
+
+  it.each(['easter', '', 7, null, {}])('reads a stored %j as classic, without failing', (theme) => {
+    const parsed = SignupSettingsSchema.safeParse({ requireEmail: false, theme });
+    expect(parsed.success).toBe(true);
+    expect(signupTheme({ theme })).toBe('classic');
   });
 });
