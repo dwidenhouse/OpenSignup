@@ -18,8 +18,13 @@ import type { Translator } from '@/i18n/translator';
 import { mcpEnabled } from '@/lib/mcp-enabled';
 import { refusalAsResult } from '@/lib/errors';
 import { refusalFromQuery } from '@/lib/organizer-errors';
+import { THEME_IDS, parseTheme, themeLabel } from '@/lib/themes';
 import { openSignupsToSwitch } from '@/services/signups';
-import { setOrganizerLocaleAction, switchOpenSignupsLocaleAction } from './actions';
+import {
+  setOrganizerLocaleAction,
+  setOrganizerThemeAction,
+  switchOpenSignupsLocaleAction,
+} from './actions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = localeOfOrganizer(await getOrganizerSession());
@@ -98,6 +103,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         openSignups={openSignups}
         switched={switched === '1'}
       />
+      <OrganizerThemeForm t={t} session={session} saved={saved === 'theme'} />
     </section>
   );
 }
@@ -241,6 +247,61 @@ function OrganizerLanguageForm({
           </SavedNotice>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * "Theme": the colors and fonts of the organizer's own admin pages. Each
+ * sign-up sheet picks its own theme in its settings. A plain form like the
+ * language one: the saved theme is checked, a stale or missing one shows as
+ * classic (`parseTheme`), and Save is a plain button.
+ */
+function OrganizerThemeForm({
+  t,
+  session,
+  saved,
+}: {
+  t: Translator<'organizer.settings'>;
+  session: OrganizerSession;
+  saved: boolean;
+}) {
+  const pageLocale = localeOfOrganizer(session);
+  const labels = getServerTranslator(pageLocale, 'common.themes');
+  const current = parseTheme(session.theme);
+
+  return (
+    <div className="space-y-4 rounded-xl border border-surface-sunk bg-white px-5 py-4">
+      {/* Keyed on the choice shown, so after a save it's the saved one. */}
+      <form key={current} action={setOrganizerThemeAction} className="flex flex-col gap-4">
+        <fieldset>
+          <legend className="font-medium">{t('theme.legend')}</legend>
+          <div className="mt-2 flex flex-col gap-2" aria-describedby="organizer-theme-help">
+            {THEME_IDS.map((id) => (
+              <label key={id} className="flex items-center gap-2 text-sm">
+                <input type="radio" name="theme" value={id} defaultChecked={id === current} />
+                <span>{themeLabel(labels, id)}</span>
+              </label>
+            ))}
+          </div>
+          <p id="organizer-theme-help" className="mt-2 text-sm text-ink-muted">
+            {t('theme.help')}
+          </p>
+        </fieldset>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-hover"
+          >
+            {t('theme.save')}
+          </button>
+          {saved ? (
+            <SavedNotice role="status">
+              {getServerTranslator(pageLocale, 'organizer.saveNotice')('saved')}
+            </SavedNotice>
+          ) : null}
+        </div>
+      </form>
     </div>
   );
 }

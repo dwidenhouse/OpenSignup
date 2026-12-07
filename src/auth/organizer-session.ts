@@ -31,6 +31,8 @@ export interface OrganizerSession {
    * and a token still give the same actor.
    */
   locale: string | null;
+  /** The admin theme stored on the account, as stored, or null (classic). Read through `parseTheme`. */
+  theme: string | null;
   memberships: {
     workspaceId: string;
     workspaceSlug: string;
@@ -50,6 +52,7 @@ export async function loadOrganizerSessionById(
       orgName: organizers.name,
       orgDefaultWs: organizers.defaultWorkspaceId,
       orgLocale: organizers.locale,
+      orgTheme: organizers.theme,
       wsId: workspaces.id,
       wsSlug: workspaces.slug,
       wsName: workspaces.name,
@@ -84,6 +87,7 @@ export async function loadOrganizerSessionById(
     name: first.orgName,
     defaultWorkspaceId: first.orgDefaultWs,
     locale: first.orgLocale,
+    theme: first.orgTheme,
     memberships,
   };
 }

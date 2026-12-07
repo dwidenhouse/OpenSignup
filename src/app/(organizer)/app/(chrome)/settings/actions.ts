@@ -6,7 +6,7 @@ import { requireOrganizerSession, toActor } from '@/auth/session';
 import { getDb } from '@/db/client';
 import { newSignupLocale } from '@/i18n/locale';
 import { refusalAsResult } from '@/lib/errors';
-import { updateOrganizerLocale } from '@/services/organizers';
+import { updateOrganizerLocale, updateOrganizerTheme } from '@/services/organizers';
 import { setOpenSignupsLocale } from '@/services/signups';
 
 const SETTINGS_PATH = '/app/settings';
@@ -32,6 +32,23 @@ export async function setOrganizerLocaleAction(formData: FormData) {
   // The whole organizer app, its header included: it's all in this language.
   revalidatePath(ORGANIZER_APP, 'layout');
   redirect(`${SETTINGS_PATH}?saved=language`);
+}
+
+/**
+ * Account Settings' "Theme": the colors and fonts of the signed-in
+ * organizer's own admin pages. The form names no organizer. The service
+ * refuses an id that isn't a theme, and the page shows the refusal by its
+ * code. Comes back to Account Settings with `saved=theme` when it saved.
+ */
+export async function setOrganizerThemeAction(formData: FormData) {
+  const session = await requireOrganizerSession();
+  const result = await refusalAsResult(() =>
+    updateOrganizerTheme(getDb(), toActor(session), formData.get('theme')),
+  );
+  if (!result.ok) redirect(`${SETTINGS_PATH}?error=${result.error.code}`);
+  // The whole organizer app wears the theme, its header included.
+  revalidatePath(ORGANIZER_APP, 'layout');
+  redirect(`${SETTINGS_PATH}?saved=theme`);
 }
 
 /**

@@ -22,6 +22,7 @@ import { ship, shipOnlyEnglish } from '@/i18n/testing/ship';
 const request = vi.hoisted(() => ({
   instanceDefault: undefined as string | undefined,
   saved: null as string | null,
+  theme: null as string | null,
 }));
 // The page's text: English from the catalog; any other language answers with
 // the key it was asked for and the language (`getTestServerTranslator`), and
@@ -51,8 +52,16 @@ vi.mock('@/i18n/server', async () => {
   };
 });
 vi.mock('@/auth/session', () => ({
-  getOrganizerSession: async () => ({ email: 'pat@example.com', locale: request.saved }),
-  requireOrganizerSession: async () => ({ email: 'pat@example.com', locale: request.saved }),
+  getOrganizerSession: async () => ({
+    email: 'pat@example.com',
+    locale: request.saved,
+    theme: request.theme,
+  }),
+  requireOrganizerSession: async () => ({
+    email: 'pat@example.com',
+    locale: request.saved,
+    theme: request.theme,
+  }),
   toActor: () => ({ kind: 'organizer', id: 'org_1' }),
 }));
 // The server actions need a database, and so does the read of the
@@ -60,6 +69,7 @@ vi.mock('@/auth/session', () => ({
 // the ids of those in another language.
 vi.mock('./actions', () => ({
   setOrganizerLocaleAction: vi.fn(),
+  setOrganizerThemeAction: vi.fn(),
   switchOpenSignupsLocaleAction: vi.fn(),
 }));
 vi.mock('@/db/client', () => ({ getDb: () => ({}) }));
@@ -79,11 +89,14 @@ async function renderPage(searchParams: Record<string, string> = {}) {
 
 const languageGroup = () => screen.queryByRole('group', { name: 'Language' });
 const checked = () =>
-  screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).checked);
+  screen
+    .getAllByRole('radio')
+    .filter((radio) => (radio as HTMLInputElement).name !== 'theme')
+    .filter((radio) => (radio as HTMLInputElement).checked);
 
 afterEach(() => {
   cleanup();
-  Object.assign(request, { instanceDefault: undefined, saved: null });
+  Object.assign(request, { instanceDefault: undefined, saved: null, theme: null });
   openSignupsToSwitch.mockClear();
   openSignupsToSwitch.mockResolvedValue({ ok: true, value: { open: 0, toSwitch: [] } });
 });
@@ -127,7 +140,7 @@ describe('Account Settings: Language', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Connected apps/ })).toBeInTheDocument();
     expect(languageGroup()).not.toBeInTheDocument();
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'English' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
@@ -403,5 +416,38 @@ describe('Account Settings: switching the open signups', () => {
       expect(screen.queryByRole('status')).not.toBeInTheDocument();
       cleanup();
     }
+  });
+});
+
+describe('Account Settings: Theme', () => {
+  const themeRadios = () =>
+    screen.getAllByRole('radio').filter((radio) => (radio as HTMLInputElement).name === 'theme');
+
+  it('offers each theme by its label, classic chosen with none stored', async () => {
+    await renderPage();
+    const group = within(screen.getByRole('group', { name: 'Theme' }));
+    expect(group.getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual([
+      'classic',
+      'christmas',
+      'church',
+    ]);
+    expect(group.getByRole('radio', { name: 'Simple church' })).toBeInTheDocument();
+    expect(themeRadios().filter((r) => (r as HTMLInputElement).checked)).toHaveLength(1);
+    expect(group.getByRole('radio', { name: 'Classic' })).toBeChecked();
+    expect(
+      screen.getByText(
+        'Colors and fonts for your admin pages. Each sign-up sheet picks its own theme in its settings.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('chooses the stored theme, and shows a stale value as classic', async () => {
+    request.theme = 'christmas';
+    await renderPage();
+    expect(screen.getByRole('radio', { name: 'Christmas' })).toBeChecked();
+    cleanup();
+    request.theme = 'retired-theme';
+    await renderPage();
+    expect(screen.getByRole('radio', { name: 'Classic' })).toBeChecked();
   });
 });

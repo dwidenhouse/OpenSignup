@@ -945,6 +945,11 @@
         "switch": "{count, plural, one {Byt den till <language>{name}</language>} other {Byt dem till <language>{name}</language>}}",
         "switchNote": "Bara det som OpenSignup själv skriver byts: knappar, meddelanden, datum och mejl. Titlar, pass och fält som du har skrivit ändras inte. De som redan är anmälda ser också det nya språket.",
         "switched": "Sparat. {count, plural, one {{count, number} av dina anmälningslistor är öppen, och den är på <language>{name}</language> nu.} other {{count, number} av dina anmälningslistor är öppna, och alla är på <language>{name}</language> nu.}}"
+      },
+      "theme": {
+        "legend": "Tema",
+        "help": "Färger och typsnitt för dina administrationssidor. Varje anmälningslista väljer sitt eget tema i sina inställningar.",
+        "save": "Spara tema"
       }
     },
     "connectedApps": {

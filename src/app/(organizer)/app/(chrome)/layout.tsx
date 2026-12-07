@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getOrganizerSession, requireOrganizerSession } from '@/auth/session';
 import { signOutOrganizer } from '@/auth/sign-out';
+import { parseTheme } from '@/lib/themes';
 import { localeOfOrganizer } from '@/i18n/locale';
 import { getServerTranslator } from '@/i18n/server';
 import { helpLinkFor } from '@/lib/seo';
@@ -23,6 +24,7 @@ export default async function OrganizerLayout({
   const session = await requireOrganizerSession();
   const locale = localeOfOrganizer(session);
   const t = getServerTranslator(locale, 'organizer.chrome');
+  const theme = parseTheme(session.theme);
 
   async function handleSignOut() {
     'use server';
@@ -34,7 +36,11 @@ export default async function OrganizerLayout({
   // revalidates this layout, so neither the mark nor the header's text can
   // outlive the language.
   return (
-    <div lang={locale} className="min-h-[100svh] bg-surface">
+    <div
+      lang={locale}
+      data-theme={theme === 'classic' ? undefined : theme}
+      className="min-h-[100svh] bg-surface font-sans text-ink"
+    >
       <header className="border-b border-surface-sunk bg-white">
         <div className="mx-auto flex w-full max-w-[1100px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <nav
