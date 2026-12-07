@@ -233,7 +233,9 @@ export default function PrivacyPage() {
             To count, in total, how the service is used. (Our legitimate interest in improving the
             service.)
           </li>
-          {added?.sections.map((section, i) => <li key={i}>{section.why}</li>)}
+          {added?.sections.map((section, i) => (
+            <li key={i}>{section.why}</li>
+          ))}
           <li>Where the law requires it, for example to answer a valid legal request.</li>
         </ul>
         <p>Where we rely on legitimate interests, you can object by emailing us.</p>
@@ -250,7 +252,9 @@ export default function PrivacyPage() {
           <li>Sign-in links and codes: until shortly after they are used or expire.</li>
           <li>Abuse-prevention records: normally a few hours.</li>
           <li>Connected-app approvals: until they expire or the organizer disconnects the app.</li>
-          {added?.sections.map((section, i) => <li key={i}>{section.kept}</li>)}
+          {added?.sections.map((section, i) => (
+            <li key={i}>{section.kept}</li>
+          ))}
           <li>Server logs: as long as the hosting this site runs on keeps them.</li>
           <li>
             What your browser keeps: see the{' '}
