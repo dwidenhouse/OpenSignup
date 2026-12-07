@@ -1110,6 +1110,7 @@ declare const messages: {
       "intro": "Short guides for people who make signups. If someone sent you a link to sign up, you don't need an account. Open the link and choose a slot.",
       "description": "Step-by-step guides for people who make signups: create, publish, close, reopen and copy one, take someone off a slot, and let an AI assistant help.",
       "contact": "Can't find what you need? Email <link>{email}</link>.",
+      "contactHidden": "Can't find what you need? Ask {operator}.",
       "articles": {
         "createAndPublishASignup": {
           "title": "Create and publish your first signup",

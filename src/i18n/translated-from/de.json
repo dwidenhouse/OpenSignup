@@ -779,6 +779,7 @@
   "site.help.intro": "Short guides for people who make signups. If someone sent you a link to sign up, you don't need an account. Open the link and choose a slot.",
   "site.help.description": "Step-by-step guides for people who make signups: create, publish, close, reopen and copy one, take someone off a slot, and let an AI assistant help.",
   "site.help.contact": "Can't find what you need? Email <link>{email}</link>.",
+  "site.help.contactHidden": "Can't find what you need? Ask {operator}.",
   "site.help.articles.createAndPublishASignup.title": "Create and publish your first signup",
   "site.help.articles.createAndPublishASignup.summary": "Create a signup, add the slots people can take, then publish it and share the link.",
   "site.help.articles.createAndPublishASignup.description": "Make your first signup step by step: give it a title, add the slots people can take, then publish it and share the link. People need no account.",

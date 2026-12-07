@@ -6,7 +6,9 @@ export function HelpContact({ locale }: { locale: CatalogLocale }) {
   const t = getServerTranslator(locale, 'site.help');
   // No address when the instance hides it: point at the operator by name.
   if (SUPPORT_EMAIL === null || SUPPORT_MAILTO === null) {
-    return <p className="text-sm text-ink-muted">{t('contactHidden', { operator: operatorLabel() })}</p>;
+    return (
+      <p className="text-sm text-ink-muted">{t('contactHidden', { operator: operatorLabel() })}</p>
+    );
   }
   return (
     <p className="text-sm text-ink-muted">
