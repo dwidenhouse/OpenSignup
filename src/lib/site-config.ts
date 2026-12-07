@@ -21,6 +21,7 @@ const schema = z.object({
     1,
     'NEXT_PUBLIC_INSTANCE_NAME is required',
   ),
+  // Required unless NEXT_PUBLIC_HIDE_SUPPORT_EMAIL is on; see `parseSiteConfig`.
   NEXT_PUBLIC_SUPPORT_EMAIL: requiredString('NEXT_PUBLIC_SUPPORT_EMAIL').email(
     'NEXT_PUBLIC_SUPPORT_EMAIL must be a valid email',
   ),
@@ -46,7 +47,9 @@ const schema = z.object({
 
 type SiteConfig = {
   INSTANCE_NAME: string;
-  SUPPORT_EMAIL: string;
+  /** The public contact address, or null when the instance hides it. */
+  SUPPORT_EMAIL: string | null;
+  HIDE_SUPPORT_EMAIL: boolean;
   SOURCE_URL: string;
   GOVERNING_LAW: string;
   OPERATOR_NAME: string | null;
@@ -86,9 +89,12 @@ export function parseSiteConfig(
   input: NodeJS.ProcessEnv | Record<string, string | undefined>,
 ): SiteConfig {
   const raw = withDevPlaceholders(input);
-  const parsed = schema.safeParse({
+  const hideEmail = raw.NEXT_PUBLIC_HIDE_SUPPORT_EMAIL?.trim().toLowerCase() === 'true';
+  // When hidden the address is never read, so it may be unset (and is dropped
+  // if set), and nothing downstream can render it.
+  const parsed = (hideEmail ? schema.extend({ NEXT_PUBLIC_SUPPORT_EMAIL: z.undefined() }) : schema).safeParse({
     NEXT_PUBLIC_INSTANCE_NAME: raw.NEXT_PUBLIC_INSTANCE_NAME,
-    NEXT_PUBLIC_SUPPORT_EMAIL: raw.NEXT_PUBLIC_SUPPORT_EMAIL,
+    NEXT_PUBLIC_SUPPORT_EMAIL: hideEmail ? undefined : raw.NEXT_PUBLIC_SUPPORT_EMAIL,
     NEXT_PUBLIC_SOURCE_URL: raw.NEXT_PUBLIC_SOURCE_URL,
     NEXT_PUBLIC_GOVERNING_LAW: raw.NEXT_PUBLIC_GOVERNING_LAW,
     NEXT_PUBLIC_OPERATOR_NAME: raw.NEXT_PUBLIC_OPERATOR_NAME,
@@ -98,7 +104,8 @@ export function parseSiteConfig(
   }
   return {
     INSTANCE_NAME: parsed.data.NEXT_PUBLIC_INSTANCE_NAME,
-    SUPPORT_EMAIL: parsed.data.NEXT_PUBLIC_SUPPORT_EMAIL,
+    SUPPORT_EMAIL: hideEmail ? null : (parsed.data.NEXT_PUBLIC_SUPPORT_EMAIL ?? null),
+    HIDE_SUPPORT_EMAIL: hideEmail,
     SOURCE_URL: parsed.data.NEXT_PUBLIC_SOURCE_URL,
     GOVERNING_LAW: parsed.data.NEXT_PUBLIC_GOVERNING_LAW,
     OPERATOR_NAME: parsed.data.NEXT_PUBLIC_OPERATOR_NAME ?? null,
@@ -110,13 +117,23 @@ export function parseSiteConfig(
 const config = parseSiteConfig({
   NODE_ENV: process.env.NODE_ENV,
   NEXT_PUBLIC_INSTANCE_NAME: process.env.NEXT_PUBLIC_INSTANCE_NAME,
-  NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
+  NEXT_PUBLIC_HIDE_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_HIDE_SUPPORT_EMAIL,
+  // The ternary folds away at build time when hiding, so the address never
+  // reaches a browser bundle (Next inlines both operands, the minifier drops
+  // the dead branch).
+  NEXT_PUBLIC_SUPPORT_EMAIL:
+    process.env.NEXT_PUBLIC_HIDE_SUPPORT_EMAIL === 'true'
+      ? undefined
+      : process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
   NEXT_PUBLIC_SOURCE_URL: process.env.NEXT_PUBLIC_SOURCE_URL,
   NEXT_PUBLIC_GOVERNING_LAW: process.env.NEXT_PUBLIC_GOVERNING_LAW,
   NEXT_PUBLIC_OPERATOR_NAME: process.env.NEXT_PUBLIC_OPERATOR_NAME,
 });
 
 export const INSTANCE_NAME = config.INSTANCE_NAME;
+/** True when the owner doesn't want a contact address shown publicly. */
+export const HIDE_SUPPORT_EMAIL = config.HIDE_SUPPORT_EMAIL;
+/** The public contact address; null when `HIDE_SUPPORT_EMAIL` is on. */
 export const SUPPORT_EMAIL = config.SUPPORT_EMAIL;
 export const SOURCE_URL = config.SOURCE_URL;
 export const GOVERNING_LAW = config.GOVERNING_LAW;
@@ -124,7 +141,7 @@ const OPERATOR_NAME = config.OPERATOR_NAME;
 
 // Pre-built derivations so consumers don't hand-prefix `mailto:` or
 // hand-strip the URL scheme — keeps that parsing concern in one place.
-export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}` as const;
+export const SUPPORT_MAILTO = SUPPORT_EMAIL === null ? null : (`mailto:${SUPPORT_EMAIL}` as const);
 export const SOURCE_DISPLAY = SOURCE_URL.replace(/^https:\/\//, '');
 
 // Public origin of this deployment (e.g. https://opensignup.org), used for

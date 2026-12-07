@@ -1107,6 +1107,7 @@
       "intro": "Kurze Anleitungen für alle, die Listen erstellen. Wenn dir jemand einen Link zum Eintragen geschickt hat, brauchst du kein Konto. Öffne den Link und wähl aus, wofür du dich eintragen möchtest.",
       "description": "Anleitungen für alle, die Listen erstellen: veröffentlichen, schließen, wieder öffnen, kopieren, jemanden entfernen und einen KI-Assistenten verbinden.",
       "contact": "Nicht gefunden, was du suchst? Schreib eine E-Mail an <link>{email}</link>.",
+      "contactHidden": "Nicht gefunden, was du suchst? Wende dich an {operator}.",
       "articles": {
         "createAndPublishASignup": {
           "title": "Deine erste Liste erstellen und veröffentlichen",

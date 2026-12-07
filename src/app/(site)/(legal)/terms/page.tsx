@@ -5,12 +5,12 @@ import {
   INSTANCE_NAME,
   SOURCE_DISPLAY,
   SOURCE_URL,
-  SUPPORT_EMAIL,
-  SUPPORT_MAILTO,
+  HIDE_SUPPORT_EMAIL,
   operatorLabel,
 } from '@/lib/site-config';
 import { pageMetadata } from '@/lib/seo';
 import { LegalHeader } from '../legal-header';
+import { ContactEmail } from '../contact-email';
 
 /** When this page's text last changed, as YYYY-MM-DD. */
 const PAGE_UPDATED = '2026-12-03';
@@ -98,10 +98,14 @@ export default function TermsPage() {
           <Link href="/privacy" className="text-brand underline">
             privacy policy
           </Link>
-          . If your organization needs a data processing agreement with us, email{' '}
-          <a href={SUPPORT_MAILTO} className="text-brand underline">
-            {SUPPORT_EMAIL}
-          </a>
+          . If your organization needs a data processing agreement with us,{' '}
+          {HIDE_SUPPORT_EMAIL ? (
+            <>ask {operatorLabel()}</>
+          ) : (
+            <>
+              email <ContactEmail />
+            </>
+          )}
           .
         </p>
       </section>
@@ -193,9 +197,7 @@ export default function TermsPage() {
         <h2 className="text-xl font-semibold tracking-tight">Contact</h2>
         <p>
           Questions about these terms, or to report a signup you think breaks them or the law:{' '}
-          <a href={SUPPORT_MAILTO} className="text-brand underline">
-            {SUPPORT_EMAIL}
-          </a>
+          {HIDE_SUPPORT_EMAIL ? <>contact {operatorLabel()}</> : <ContactEmail />}
           .
         </p>
       </section>

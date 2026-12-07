@@ -131,10 +131,11 @@ All settings are environment variables, listed in `.env.example`. For Fly.io, st
 The footer and the privacy, terms and cookies pages show your details, not the OpenSignup project's. They come from these values:
 
 - `NEXT_PUBLIC_INSTANCE_NAME`: the name of your site (required)
-- `NEXT_PUBLIC_SUPPORT_EMAIL`: the email address people can contact (required)
+- `NEXT_PUBLIC_SUPPORT_EMAIL`: the email address people can contact (required, unless you hide it with the next value)
 - `NEXT_PUBLIC_SOURCE_URL`: where people can get the source code, as the AGPL-3.0 license (§13) requires (required, must be https). If you changed the code, point it at your fork. If not, leave it as it is.
 - `NEXT_PUBLIC_GOVERNING_LAW`: the jurisdiction for your terms of service (required)
 - `NEXT_PUBLIC_OPERATOR_NAME`: your name or organisation, shown as the data controller (optional; without it the pages say "the operator of this instance")
+- `NEXT_PUBLIC_HIDE_SUPPORT_EMAIL`: set to `true` to show no contact email publicly (optional, default `false`). The footer drops its Contact link, and the privacy, terms and help pages point people to the operator by name instead. With it on, `NEXT_PUBLIC_SUPPORT_EMAIL` is not read and does not reach the browser, so you can leave it unset.
 
 If a required value is missing, the build stops with an error. That is on purpose: a failed build is better than a site that shows someone else's contact email or jurisdiction. Local development (`pnpm dev`) is the exception: it shows placeholders such as "OpenSignup (dev)" instead, so you can [run it locally](#run-it-locally) before you fill these in.
 

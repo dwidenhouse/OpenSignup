@@ -35,6 +35,8 @@ primary_region = "iad"
   [build.args]
     NEXT_PUBLIC_INSTANCE_NAME = "Your Instance"
     NEXT_PUBLIC_SUPPORT_EMAIL = "hello@example.com"
+    # Set to "true" to show no contact email publicly (then the line above can go).
+    NEXT_PUBLIC_HIDE_SUPPORT_EMAIL = "false"
     NEXT_PUBLIC_SOURCE_URL = "https://github.com/you/your-fork"
     NEXT_PUBLIC_GOVERNING_LAW = "your jurisdiction"
     NEXT_PUBLIC_APP_URL = "https://your-domain.example"

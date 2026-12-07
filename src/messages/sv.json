@@ -1107,6 +1107,7 @@
       "intro": "Korta guider för dig som skapar anmälningslistor. Har någon skickat en länk till dig för att anmäla dig, behöver du inget konto. Öppna länken och välj vad du vill anmäla dig till.",
       "description": "Steg-för-steg-guider för dig som skapar anmälningslistor: skapa, publicera, stäng, öppna igen, kopiera, ta bort någon från ett pass och ta hjälp av AI.",
       "contact": "Hittar du inte det du söker? Mejla <link>{email}</link>.",
+      "contactHidden": "Hittar du inte det du söker? Vänd dig till {operator}.",
       "articles": {
         "createAndPublishASignup": {
           "title": "Skapa och publicera din första anmälningslista",

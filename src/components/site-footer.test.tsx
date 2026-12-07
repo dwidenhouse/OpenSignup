@@ -32,6 +32,19 @@ describe('SiteFooter', () => {
     ]);
   });
 
+  it('has no contact link or mailto when the instance hides its address', async () => {
+    vi.stubEnv('NEXT_PUBLIC_HIDE_SUPPORT_EMAIL', 'true');
+    const nav = await renderFooter([]);
+    expect(nav.getAllByRole('link').map((a) => a.textContent)).toEqual([
+      'Help',
+      'Privacy',
+      'Terms',
+      'Cookies',
+      'Source',
+    ]);
+    expect(screen.getByRole('contentinfo').innerHTML).not.toContain('mailto:');
+  });
+
   it('is in the language it’s given', async () => {
     // A stand-in translator says which language each message was asked for
     // in.

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { INSTANCE_NAME, SUPPORT_EMAIL, SUPPORT_MAILTO, operatorLabel } from '@/lib/site-config';
+import { INSTANCE_NAME, HIDE_SUPPORT_EMAIL, operatorLabel } from '@/lib/site-config';
 import { pageMetadata } from '@/lib/seo';
 import { ACCESS_TOKEN_LIFETIME, GRANT_LIFETIME } from '@/lib/lifetimes';
 import { PRIVACY_ADDITIONS } from '@/lib/privacy-additions';
 import { formatDay, LegalHeader } from '../legal-header';
+import { ContactEmail } from '../contact-email';
 
 /** When this page's own text last changed, as YYYY-MM-DD. */
 const PAGE_UPDATED = '2026-12-05';
@@ -37,10 +38,14 @@ export default function PrivacyPage() {
         <p>
           This page explains what personal data {INSTANCE_NAME} keeps, why, who else sees it, and
           for how long. {INSTANCE_NAME} is run by {operator} (&ldquo;we&rdquo;), who is responsible
-          for the data described here. You can reach us at{' '}
-          <a href={SUPPORT_MAILTO} className="text-brand underline">
-            {SUPPORT_EMAIL}
-          </a>
+          for the data described here. You can reach us{' '}
+          {HIDE_SUPPORT_EMAIL ? (
+            <>through {operator}</>
+          ) : (
+            <>
+              at <ContactEmail />
+            </>
+          )}
           .
         </p>
         {added ? (
@@ -266,11 +271,15 @@ export default function PrivacyPage() {
         <p>
           Your data is kept on servers we run or rent, and by the providers described above
           {added ? <> and under &ldquo;{ADDED_HEADING}&rdquo;</> : null}. If they are in another
-          country, your data goes to that country. Email{' '}
-          <a href={SUPPORT_MAILTO} className="text-brand underline">
-            {SUPPORT_EMAIL}
-          </a>{' '}
-          to find out where they are and how your data is protected there.
+          country, your data goes to that country.{' '}
+          {HIDE_SUPPORT_EMAIL ? (
+            <>Ask {operator} to find out</>
+          ) : (
+            <>
+              Email <ContactEmail /> to find out
+            </>
+          )}{' '}
+          where they are and how your data is protected there.
         </p>
       </section>
 
@@ -280,10 +289,14 @@ export default function PrivacyPage() {
           {INSTANCE_NAME} is not for children under 13 to use on their own. When a signup is for a
           child, such as a class rota or a team&apos;s snack list, a parent or guardian should sign
           up for them, with their own email address. If you think a child under 13 has signed up on
-          their own, email{' '}
-          <a href={SUPPORT_MAILTO} className="text-brand underline">
-            {SUPPORT_EMAIL}
-          </a>
+          their own,{' '}
+          {HIDE_SUPPORT_EMAIL ? (
+            <>tell {operator}</>
+          ) : (
+            <>
+              email <ContactEmail />
+            </>
+          )}
           . We will check and delete their details.
         </p>
       </section>
@@ -292,10 +305,13 @@ export default function PrivacyPage() {
         <h2 className="text-xl font-semibold tracking-tight">Your rights</h2>
         <p>
           You can ask us for a copy of your data, including in a form you can take elsewhere, or ask
-          us to correct it, delete it, limit how we use it, or stop a use you object to, by emailing{' '}
-          <a href={SUPPORT_MAILTO} className="text-brand underline">
-            {SUPPORT_EMAIL}
-          </a>
+          us to correct it, delete it, limit how we use it, or stop a use you object to, {HIDE_SUPPORT_EMAIL ? (
+            <>by asking {operator}</>
+          ) : (
+            <>
+              by emailing <ContactEmail />
+            </>
+          )}
           . If you signed up for a slot, you can also ask the organizer about their own use of your
           details. You can also complain to the data protection authority where you live or work.
         </p>

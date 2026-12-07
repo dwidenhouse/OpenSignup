@@ -47,9 +47,11 @@ export function SiteFooter({ locale }: { locale: CatalogLocale }) {
         <a href={SOURCE_URL} className="hover:underline">
           {t('source')}
         </a>
-        <a href={SUPPORT_MAILTO} className="hover:underline">
-          {t('contact')}
-        </a>
+        {SUPPORT_MAILTO ? (
+          <a href={SUPPORT_MAILTO} className="hover:underline">
+            {t('contact')}
+          </a>
+        ) : null}
       </nav>
     </footer>
   );
