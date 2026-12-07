@@ -1,6 +1,7 @@
 import type { SignInDestination } from '@/auth/sign-in-destination';
 import type { Translator } from '@/i18n/translator';
 import type { CodeErrorReason, LoginErrorReason } from './login-form';
+import type { PasswordErrorReason } from './password-form';
 
 /**
  * The words above the sign-in form, by where signing in goes next
@@ -22,8 +23,23 @@ export function loginPageText(
     destination,
     instance,
     withProviders,
-  }: { destination: SignInDestination; instance: string; withProviders: boolean },
+    password = false,
+  }: {
+    destination: SignInDestination;
+    instance: string;
+    withProviders: boolean;
+    /** `ORGANIZER_LOGIN=password`: the intro talks of a password, not a link. */
+    password?: boolean;
+  },
 ): LoginPageText {
+  if (password) {
+    return {
+      heading:
+        destination === 'new_signup' ? t('login.start.heading') : t('heading', { instance }),
+      connect: destination === 'connect' ? t('login.connect', { instance }) : null,
+      intro: withProviders ? t('login.passwordIntroWithProviders') : t('login.passwordIntro'),
+    };
+  }
   if (destination === 'new_signup') {
     return {
       heading: t('login.start.heading'),
@@ -125,6 +141,31 @@ export function loginFormText(t: Translator<'auth'>): LoginFormText {
         wrong: t('code.errors.wrong'),
         failed: t('code.errors.failed'),
       },
+    },
+  };
+}
+
+/** The password sign-in form's words (`ORGANIZER_LOGIN=password`), worked out on the server like the rest. */
+export interface PasswordFormText {
+  email: string;
+  emailPlaceholder: string;
+  password: string;
+  submit: string;
+  submitting: string;
+  errors: Record<PasswordErrorReason, string>;
+}
+
+export function passwordFormText(t: Translator<'auth'>): PasswordFormText {
+  return {
+    email: t('form.email'),
+    emailPlaceholder: t('form.emailPlaceholder'),
+    password: t('form.password'),
+    submit: t('form.passwordSubmit'),
+    submitting: t('form.passwordSigningIn'),
+    errors: {
+      invalid: t('form.errors.passwordInvalid'),
+      rate_limited: t('form.errors.passwordRateLimited'),
+      failed: t('form.errors.passwordFailed'),
     },
   };
 }

@@ -16,6 +16,7 @@ import { err, ok, type Result } from '@/lib/result';
 import { normalizeEmail } from '@/schemas/common';
 import type { ServiceError } from '@/lib/errors';
 import { loginCodeExpiry } from './login-code-lifetime';
+import { assertEmailSignInEnabled, passwordLoginEnabled } from './login-mode';
 import { isOrganizerEmailAllowed } from './organizer-allowlist';
 
 /**
@@ -88,6 +89,7 @@ export async function issueLoginCode(
   db: Db,
   input: { email: string; callbackUrl: string; expiresAt: Date },
 ): Promise<{ code: string; expiresAt: Date }> {
+  assertEmailSignInEnabled();
   const email = normalizeEmail(input.email);
   // A backstop: sendVerificationRequest (./config.ts) declines before this.
   if (!isOrganizerEmailAllowed(email)) {
@@ -159,6 +161,14 @@ export async function redeemLoginCode(
   input: { email: string; code: string },
 ): Promise<Result<string, ServiceError>> {
   const email = normalizeEmail(input.email);
+  // Password mode has no codes; answered as any wrong code is.
+  if (passwordLoginEnabled())
+    return err(
+      serviceError('invalid_input', 'that code is not valid', {
+        field: 'code',
+        details: { reason: 'code_invalid' },
+      }),
+    );
   const code = normalizeLoginCode(input.code);
   if (!code)
     return err(

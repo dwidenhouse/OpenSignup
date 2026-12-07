@@ -69,6 +69,9 @@ COPY --from=builder --chown=signup:signup /app/tsconfig.json ./tsconfig.json
 COPY --from=builder --chown=signup:signup /app/tsconfig.worker.json ./tsconfig.worker.json
 COPY --from=builder --chown=signup:signup /app/node_modules ./node_modules
 COPY --from=builder --chown=signup:signup /app/package.json ./package.json
+# `node scripts/hash-password.mjs` makes an ORGANIZER_PASSWORDS hash inside the
+# image (only node:crypto, so it needs nothing else from here).
+COPY --from=builder --chown=signup:signup /app/scripts/hash-password.mjs ./scripts/hash-password.mjs
 
 USER signup
 EXPOSE 3000

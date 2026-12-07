@@ -129,6 +129,14 @@ export const RateLimits = {
   // lock is read as "count over max". Only code sign-in is locked: the emailed
   // link carries a long token and is not guessable.
   loginCodeWrongPerEmail: { bucket: 'auth.code.wrong', max: 9, windowSeconds: 86_400 },
+  // Organizer password sign-in (ORGANIZER_LOGIN=password). Every attempt is
+  // charged to the IP and to the address typed, known or not, so neither
+  // bucket says which addresses are real. The wrong-password bucket mirrors
+  // loginCodeWrongPerEmail: `max` is one under the wrong guesses that lock
+  // (10) because the lock is read as "count over max".
+  passwordLoginPerIp: { bucket: 'auth.password.ip', max: 20, windowSeconds: 900 },
+  passwordLoginPerEmail: { bucket: 'auth.password.email', max: 10, windowSeconds: 900 },
+  passwordWrongPerEmail: { bucket: 'auth.password.wrong', max: 9, windowSeconds: 86_400 },
   commitmentPerIp: { bucket: 'commit.ip', max: 10, windowSeconds: 60 },
   // Per-address, mirroring magicLinkPerEmail. A commit now sends a confirmation
   // to an address nobody has verified, so without this one IP can put a

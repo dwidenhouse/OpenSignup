@@ -807,5 +807,13 @@
   "site.help.articles.runASignupAgain.description": "Copy a signup you've run before into a new draft with the same slots, fields and settings. Move its dates to the next time, and nobody is signed up yet.",
   "site.help.articles.connectAnAiAssistant.title": "Connect an AI assistant",
   "site.help.articles.connectAnAiAssistant.summary": "Let Claude, ChatGPT or another AI assistant make and change signups for you, and disconnect it when you want.",
-  "site.help.articles.connectAnAiAssistant.description": "Connect Claude, ChatGPT or another AI assistant to your account so it can make and change signups for you. See what it can do, and disconnect it."
+  "site.help.articles.connectAnAiAssistant.description": "Connect Claude, ChatGPT or another AI assistant to your account so it can make and change signups for you. See what it can do, and disconnect it.",
+  "auth.login.passwordIntro": "Sign in with your email address and password.",
+  "auth.login.passwordIntroWithProviders": "Continue with a provider below, or sign in with your email address and password.",
+  "auth.form.password": "Password",
+  "auth.form.passwordSubmit": "Sign in",
+  "auth.form.passwordSigningIn": "Signing in…",
+  "auth.form.errors.passwordInvalid": "That email address and password don't match. Try again.",
+  "auth.form.errors.passwordRateLimited": "Too many sign-in attempts. Wait a few minutes and try again.",
+  "auth.form.errors.passwordFailed": "Something went wrong. Try again."
 }

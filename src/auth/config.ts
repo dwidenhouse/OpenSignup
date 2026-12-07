@@ -16,6 +16,7 @@ import { buildOAuthProviders } from './oauth-providers';
 import { canonicalizeMagicLinkUrl, buildConfirmationUrl } from './magic-link-url';
 import { extractEmailDomain } from './email-domain';
 import { authLogger } from './logger';
+import { assertEmailSignInEnabled } from './login-mode';
 import { isOrganizerEmailAllowed } from './organizer-allowlist';
 import { getMagicLinkMaxAgeSeconds } from './magic-link-expiry';
 import { consumeMagicLinkRateLimits } from './magic-link-rate-limit';
@@ -48,6 +49,9 @@ function buildConfig(): NextAuthConfig {
         from: 'noreply@opensignup.invalid',
         maxAge: getMagicLinkMaxAgeSeconds(),
         async sendVerificationRequest({ identifier, url, expires }) {
+          // ORGANIZER_LOGIN=password: no sign-in email goes out, however it
+          // was asked for. Before anything else, so nothing is charged or built.
+          assertEmailSignInEnabled();
           const subject = normalizeEmail(identifier);
           // Throws MagicLinkRateLimited, which the login form tells apart
           // from a send that failed.

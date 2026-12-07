@@ -97,6 +97,18 @@ These are off until you set them:
 - **Behind a reverse proxy** (Tailscale Funnel, nginx): set `TRUSTED_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For`, so rate limits use the real client address rather than one a visitor can fake. Blank keeps the old behavior.
 - **AI drafting**: an organizer describes their signup in their own words and gets a draft to edit. Set `LLM_BASE_URL` and `LLM_MODEL`, and `LLM_API_KEY` if your provider needs one. Any OpenAI-compatible service works, including Ollama.
 
+### Password login for organizers
+
+By default organizers sign in with an emailed link or code. For an instance with a few known organizers, a password is simpler and sends no email at all:
+
+1. In `.env`, set `ORGANIZER_EMAILS` to the organizers' addresses, `ORGANIZER_LOGIN=password`, and `ORGANIZER_PASSWORDS` to a comma-separated list of `address=hash`. An address can sign in only if it is in both lists. Google, if you set it up, still obeys `ORGANIZER_EMAILS`. The link and the code are off completely: no sign-in email can be sent.
+2. Make a hash (at least 14 characters; it asks twice, with no echo): `docker compose exec web node scripts/hash-password.mjs`, or on any host with Node 22, `pnpm admin:hash-password` or `node scripts/hash-password.mjs`. It prints one line, `scrypt:131072:8:1:...`, with no `$` in it, so Compose leaves it alone. Piping the password in also works.
+3. Restart. A malformed entry stops the app and names the address (never the hash).
+
+Every attempt is rate-limited by IP and by address, and ten wrong passwords for an address in 24 hours lock password sign-in for that address until the 24 hours pass. Every failure reads the same ("address and password don't match"), whether the address is unknown, not on the list, wrong or locked.
+
+To change a password, make a new hash and replace it in `ORGANIZER_PASSWORDS`; to remove someone, take them out of `ORGANIZER_EMAILS` (they lose access at once). If you are locked out, or forgot the password, make a new hash, update `.env`, restart, and clear the lock: `docker compose exec db psql -U signup -c "delete from rate_limits where bucket like 'auth.password.%'"`. To get back to email sign-in, set `ORGANIZER_LOGIN=email`.
+
 ### If something goes wrong
 
 - To see what happened, read the logs: `docker compose -f docker-compose.prod.yml logs migrate web worker`.

@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { safeCallbackUrl } from '@/auth/callback-url';
 import { signIn } from '@/auth/config';
+import { passwordLoginEnabled } from '@/auth/login-mode';
+import { passwordLogin } from '@/auth/password-login';
 import { signInDestination } from '@/auth/sign-in-destination';
 import { redeemLoginCodeGuarded } from '@/auth/login-code-guesses';
 import { getOrganizerSession } from '@/auth/session';
@@ -18,8 +20,9 @@ import { withSiteName } from '@/lib/tab-title';
 import { EmailSchema } from '@/schemas/common';
 import { codeRefusal } from './code-refusal';
 import { LoginForm, type CodeActionResult, type LoginActionResult } from './login-form';
-import { loginFormText, loginPageText, loginTabTitle } from './login-text';
+import { loginFormText, loginPageText, loginTabTitle, passwordFormText } from './login-text';
 import { OAuthButtons } from './oauth-buttons';
+import { PasswordForm, type PasswordActionResult } from './password-form';
 import { requestMagicLink } from './request-magic-link';
 
 // The tab title, with the site name after it. Next applies the root layout's
@@ -54,6 +57,7 @@ export default async function LoginPage({
   const callbackUrl = safeCallbackUrl(params.callbackUrl);
   if (session) redirect(callbackUrl);
 
+  const passwordMode = passwordLoginEnabled();
   const oauthProviders = getEnabledOAuthProviders();
   const locale = signInLocale();
   const t = getServerTranslator(locale, 'auth');
@@ -62,10 +66,13 @@ export default async function LoginPage({
     destination: signInDestination(callbackUrl),
     instance: INSTANCE_NAME,
     withProviders: oauthProviders.length > 0,
+    password: passwordMode,
   });
 
   async function handle(formData: FormData): Promise<LoginActionResult> {
     'use server';
+    // No link and no code in password mode: nothing is sent, nothing is charged.
+    if (passwordMode) return { ok: false, reason: 'send_failed' };
     const raw = String(formData.get('email') ?? '').trim();
     const parsed = EmailSchema.safeParse(raw);
     if (!parsed.success) return { ok: false, reason: 'invalid_email' };
@@ -74,6 +81,7 @@ export default async function LoginPage({
 
   async function redeem(formData: FormData): Promise<CodeActionResult> {
     'use server';
+    if (passwordMode) return { ok: false, reason: 'wrong' };
     const email = EmailSchema.safeParse(String(formData.get('email') ?? ''));
     const code = String(formData.get('code') ?? '');
     if (!email.success) return { ok: false, reason: 'no_email' };
@@ -99,6 +107,26 @@ export default async function LoginPage({
     return { ok: true, url: result.value };
   }
 
+  // A server action, so Next checks the request's Origin against the host
+  // before it runs: that is this form's CSRF protection. The address and
+  // password never go in a URL.
+  async function signInWithPassword(formData: FormData): Promise<PasswordActionResult> {
+    'use server';
+    if (!passwordLoginEnabled()) return { ok: false, reason: 'invalid' };
+    const email = EmailSchema.safeParse(String(formData.get('email') ?? '').trim());
+    if (!email.success) return { ok: false, reason: 'invalid' };
+    const result = await passwordLogin(getDb(), {
+      email: email.data,
+      password: String(formData.get('password') ?? ''),
+      ip: await getCurrentRequestIp(),
+      // Already through safeCallbackUrl (src/auth/callback-url.ts).
+      callbackPath: callbackUrl,
+    });
+    // The browser makes the top-level navigation to this URL, as it does for
+    // a code (see `redeem`): Auth.js sets the session cookie on its 302.
+    return result.ok ? { ok: true, url: result.url } : { ok: false, reason: result.reason };
+  }
+
   return (
     <CenteredPageFrame gap="gap-8" locale={locale}>
       <div className="space-y-3">
@@ -112,12 +140,16 @@ export default async function LoginPage({
         </FormError>
       ) : null}
       <OAuthButtons providers={oauthProviders} callbackUrl={callbackUrl} t={t} />
-      <LoginForm
-        action={handle}
-        redeem={redeem}
-        callbackUrl={callbackUrl}
-        text={loginFormText(t)}
-      />
+      {passwordMode ? (
+        <PasswordForm action={signInWithPassword} text={passwordFormText(t)} />
+      ) : (
+        <LoginForm
+          action={handle}
+          redeem={redeem}
+          callbackUrl={callbackUrl}
+          text={loginFormText(t)}
+        />
+      )}
     </CenteredPageFrame>
   );
 }

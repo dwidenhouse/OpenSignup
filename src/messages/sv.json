@@ -967,7 +967,9 @@
         "heading": "Skapa din anmälningslista",
         "intro": "Ange din e-postadress så mejlar vi dig en länk för att komma igång. Inget lösenord behövs, och första gången skapas ditt konto samtidigt.",
         "introWithProviders": "Fortsätt med en av tjänsterna nedan, eller få en länk via mejl för att komma igång. Inget lösenord behövs, och första gången skapas ditt konto samtidigt."
-      }
+      },
+      "passwordIntro": "Logga in med din e-postadress och ditt lösenord.",
+      "passwordIntroWithProviders": "Fortsätt med en leverantör nedan, eller logga in med din e-postadress och ditt lösenord."
     },
     "form": {
       "email": "E-post",
@@ -981,8 +983,14 @@
       "errors": {
         "invalidEmail": "Det ser inte ut som en giltig e-postadress.",
         "sendFailed": "Det gick inte att skicka. Försök igen.",
-        "rateLimited": "För många inloggningslänkar har begärts. Du kan behöva vänta upp till en timme. Om vi redan har mejlat dig en länk kan du använda den."
-      }
+        "rateLimited": "För många inloggningslänkar har begärts. Du kan behöva vänta upp till en timme. Om vi redan har mejlat dig en länk kan du använda den.",
+        "passwordInvalid": "E-postadressen och lösenordet stämmer inte. Försök igen.",
+        "passwordRateLimited": "För många inloggningsförsök. Vänta några minuter och försök igen.",
+        "passwordFailed": "Något gick fel. Försök igen."
+      },
+      "password": "Lösenord",
+      "passwordSubmit": "Logga in",
+      "passwordSigningIn": "Loggar in…"
     },
     "code": {
       "label": "Öppnade du mejlet på en annan enhet?",

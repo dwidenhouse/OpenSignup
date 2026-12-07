@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { passwordLoginEnabled } from '@/auth/login-mode';
 import { safeCallbackUrl } from '@/auth/callback-url';
 import { getMagicLinkMaxAgeMinutes } from '@/auth/magic-link-expiry';
 import { CenteredPageFrame } from '@/components/centered-page-frame';
@@ -21,6 +23,8 @@ export default async function CheckEmailPage({
 }: {
   searchParams: Promise<{ callbackUrl?: string | string[] }>;
 }) {
+  // No email is sent in password mode, so there is nothing to check.
+  if (passwordLoginEnabled()) notFound();
   const { callbackUrl } = await searchParams;
   const locale = signInLocale();
   const t = getServerTranslator(locale, 'auth.check');

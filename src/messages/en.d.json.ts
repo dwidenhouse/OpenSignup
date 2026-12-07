@@ -970,7 +970,9 @@ declare const messages: {
         "heading": "Make your signup",
         "intro": "Enter your email and we'll send you a link to get started. There's no password, and the first time, this sets up your account.",
         "introWithProviders": "Continue with a provider below, or get a link by email to get started. There's no password, and the first time, this sets up your account."
-      }
+      },
+      "passwordIntro": "Sign in with your email address and password.",
+      "passwordIntroWithProviders": "Continue with a provider below, or sign in with your email address and password."
     },
     "form": {
       "email": "Email",
@@ -984,8 +986,14 @@ declare const messages: {
       "errors": {
         "invalidEmail": "That doesn't look like a valid email address.",
         "sendFailed": "Couldn't send. Please try again.",
-        "rateLimited": "Too many sign-in requests. Wait up to an hour. If we already emailed you a link, you can use that."
-      }
+        "rateLimited": "Too many sign-in requests. Wait up to an hour. If we already emailed you a link, you can use that.",
+        "passwordInvalid": "That email address and password don't match. Try again.",
+        "passwordRateLimited": "Too many sign-in attempts. Wait a few minutes and try again.",
+        "passwordFailed": "Something went wrong. Try again."
+      },
+      "password": "Password",
+      "passwordSubmit": "Sign in",
+      "passwordSigningIn": "Signing in…"
     },
     "code": {
       "label": "Opened the email on another device?",

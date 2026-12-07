@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { passwordLoginEnabled } from '@/auth/login-mode';
 import { CenteredPageFrame } from '@/components/centered-page-frame';
 import { signInLocale } from '@/i18n/locale';
 import { getServerTranslator } from '@/i18n/server';
@@ -28,6 +29,8 @@ export default async function ConfirmLoginPage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
+  // No emailed link in password mode, so nothing to confirm.
+  if (passwordLoginEnabled()) notFound();
   const { next } = await searchParams;
 
   if (!next || !isValidCallbackNext(next, getEnv().AUTH_URL)) {

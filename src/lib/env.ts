@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CATALOG_LOCALES } from '@/i18n/config';
+import { parseOrganizerPasswords } from '@/auth/password-hash';
 import { booleanFlag, formatIssues, requiredString } from './zod-env';
 import { LLM_TIMEOUT_DEFAULT_MS } from './magic-compose/limits';
 
@@ -57,6 +58,16 @@ const baseSchema = z.object({
   // lets anyone. Checked in src/auth/organizer-allowlist.ts; the entries are
   // validated in `conditional` below.
   ORGANIZER_EMAILS: z.string().optional(),
+  // How organizers sign in. `email` (the default) is the magic link and
+  // six-digit code; `password` turns both off and signs in with an address
+  // and a password from ORGANIZER_PASSWORDS instead. Read per request by
+  // src/auth/login-mode.ts. A blank value is an error, not the default: it
+  // must not quietly fall back to email sign-in.
+  ORGANIZER_LOGIN: z.enum(['email', 'password']).default('email'),
+  // Comma-separated `email=hash` (`pnpm admin:hash-password` makes the hash;
+  // no `$` in it, so Docker Compose leaves it alone). Validated in
+  // `conditional` below, parsed once in src/auth/organizer-passwords.ts.
+  ORGANIZER_PASSWORDS: z.string().optional(),
   // Whether the MCP endpoint, the OAuth server and the connect-an-AI UI are
   // served. Unset is on; `false` makes those addresses not found. Read per
   // request by src/lib/mcp-enabled.ts.
@@ -108,6 +119,30 @@ const conditional = baseSchema.superRefine((env, ctx) => {
         message: 'ORGANIZER_EMAILS must be comma-separated email addresses',
       });
       break;
+    }
+  }
+  // Names the address, never the hash.
+  const passwords = parseOrganizerPasswords(env.ORGANIZER_PASSWORDS);
+  if (!passwords.ok) {
+    for (const message of passwords.problems) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ORGANIZER_PASSWORDS'], message });
+    }
+  }
+  if (env.ORGANIZER_LOGIN === 'password') {
+    if (passwords.ok && passwords.value.size === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['ORGANIZER_PASSWORDS'],
+        message: 'ORGANIZER_PASSWORDS is required when ORGANIZER_LOGIN=password',
+      });
+    }
+    // Without the list, Google (if configured) would let anyone in.
+    if (!(env.ORGANIZER_EMAILS ?? '').split(',').some((entry) => entry.trim())) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['ORGANIZER_EMAILS'],
+        message: 'ORGANIZER_EMAILS is required when ORGANIZER_LOGIN=password',
+      });
     }
   }
   together('LLM_BASE_URL', 'LLM_MODEL');

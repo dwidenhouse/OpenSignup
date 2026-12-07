@@ -20,12 +20,16 @@ vi.mock('next-auth/providers/nodemailer', () => ({ default: (config: unknown) =>
 vi.mock('./adapter', () => ({ SignupAdapter: () => ({}) }));
 vi.mock('./oauth-providers', () => ({ buildOAuthProviders: () => [] }));
 vi.mock('@/db/client', () => ({ getDb: () => ({}) }));
-const env = vi.hoisted(() => ({ organizerEmails: undefined as string | undefined }));
+const env = vi.hoisted(() => ({
+  organizerEmails: undefined as string | undefined,
+  login: 'email' as 'email' | 'password',
+}));
 vi.mock('@/lib/env', () => ({
   getEnv: () => ({
     AUTH_URL: 'http://localhost:3000',
     AUTH_MAGIC_LINK_MAX_AGE_MINUTES: 15,
     ORGANIZER_EMAILS: env.organizerEmails,
+    ORGANIZER_LOGIN: env.login,
   }),
 }));
 vi.mock('./magic-link-rate-limit', () => ({ consumeMagicLinkRateLimits: vi.fn(async () => {}) }));
@@ -171,5 +175,25 @@ describe('ORGANIZER_EMAILS', () => {
         }),
       ).resolves.toBe(false);
     });
+  });
+});
+
+describe('ORGANIZER_LOGIN=password', () => {
+  it('sends no sign-in email, issues no code and charges nothing, for any address', async () => {
+    env.login = 'password';
+    try {
+      const send = await sendVerificationRequest();
+      await expect(
+        send({
+          identifier: 'pat@example.com',
+          url: link('/app'),
+          expires: new Date(Date.now() + 600_000),
+        }),
+      ).rejects.toThrow('email sign-in is turned off');
+      expect(sendMagicLinkEmail).not.toHaveBeenCalled();
+      expect(issueLoginCode).not.toHaveBeenCalled();
+    } finally {
+      env.login = 'email';
+    }
   });
 });

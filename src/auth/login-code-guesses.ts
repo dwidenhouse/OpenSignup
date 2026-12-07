@@ -4,6 +4,7 @@ import { serviceError } from '@/lib/errors';
 import { RateLimits, chargeRateLimit } from '@/lib/rate-limit';
 import { err, type Result } from '@/lib/result';
 import { normalizeEmail } from '@/schemas/common';
+import { passwordLoginEnabled } from './login-mode';
 import { redeemLoginCode } from './login-code';
 
 /**
@@ -18,6 +19,15 @@ export async function redeemLoginCodeGuarded(
   input: { email: string; code: string },
 ): Promise<Result<string, ServiceError>> {
   const email = normalizeEmail(input.email);
+  // Password mode has no codes: refused before the limits are touched.
+  if (passwordLoginEnabled()) {
+    return err(
+      serviceError('invalid_input', 'that code is not valid', {
+        field: 'code',
+        details: { reason: 'code_invalid' },
+      }),
+    );
+  }
   // Cost 0 reads the count without adding to it.
   const lockedFor = await chargeRateLimit(db, RateLimits.loginCodeWrongPerEmail, email, 0);
   if (lockedFor !== null) {

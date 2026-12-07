@@ -967,7 +967,9 @@
         "heading": "Erstell deine Liste",
         "intro": "Gib deine E-Mail-Adresse ein, dann schicken wir dir einen Link, mit dem du loslegen kannst. Du brauchst kein Passwort, und beim ersten Mal wird damit dein Konto eingerichtet.",
         "introWithProviders": "Wähl unten einen Anbieter, oder lass dir einen Link per E-Mail schicken, um loszulegen. Du brauchst kein Passwort, und beim ersten Mal wird dabei dein Konto eingerichtet."
-      }
+      },
+      "passwordIntro": "Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.",
+      "passwordIntroWithProviders": "Mach unten mit einem Anbieter weiter oder melde dich mit deiner E-Mail-Adresse und deinem Passwort an."
     },
     "form": {
       "email": "E-Mail",
@@ -981,8 +983,14 @@
       "errors": {
         "invalidEmail": "Das sieht nicht nach einer gültigen E-Mail-Adresse aus.",
         "sendFailed": "Senden hat nicht geklappt. Bitte versuch es noch einmal.",
-        "rateLimited": "Zu viele Anmeldelinks angefordert. Du musst vielleicht bis zu einer Stunde warten. Wenn wir dir schon einen Link per E-Mail geschickt haben, kannst du den verwenden."
-      }
+        "rateLimited": "Zu viele Anmeldelinks angefordert. Du musst vielleicht bis zu einer Stunde warten. Wenn wir dir schon einen Link per E-Mail geschickt haben, kannst du den verwenden.",
+        "passwordInvalid": "E-Mail-Adresse und Passwort passen nicht zusammen. Versuche es noch einmal.",
+        "passwordRateLimited": "Zu viele Anmeldeversuche. Warte ein paar Minuten und versuche es dann erneut.",
+        "passwordFailed": "Etwas ist schiefgegangen. Versuche es noch einmal."
+      },
+      "password": "Passwort",
+      "passwordSubmit": "Anmelden",
+      "passwordSigningIn": "Anmeldung läuft…"
     },
     "code": {
       "label": "Hast du die E-Mail auf einem anderen Gerät geöffnet?",
