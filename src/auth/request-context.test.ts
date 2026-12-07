@@ -29,6 +29,31 @@ describe('extractClientIp', () => {
     expect(extractClientIp(headers({ 'x-real-ip': '999.999.999.999' }))).toBeNull();
   });
 
+  describe('behind trusted proxies', () => {
+    it('takes the Nth entry from the right, so spoofed leading entries are ignored', () => {
+      const h = headers({ 'x-forwarded-for': '1.2.3.4, 5.6.7.8, 203.0.113.5' });
+      expect(extractClientIp(h, 1)).toBe('203.0.113.5');
+      expect(extractClientIp(h, 2)).toBe('5.6.7.8');
+    });
+
+    it('ignores x-real-ip, which a client can send', () => {
+      expect(extractClientIp(headers({ 'x-real-ip': '198.51.100.7' }), 1)).toBeNull();
+    });
+
+    it('is null when the chain is shorter than the hops, or the entry is not an address', () => {
+      expect(extractClientIp(headers({ 'x-forwarded-for': '203.0.113.5' }), 2)).toBeNull();
+      expect(extractClientIp(headers({ 'x-forwarded-for': '203.0.113.5, junk' }), 1)).toBeNull();
+    });
+
+    it('reads TRUSTED_PROXY_HOPS from the environment by default', () => {
+      vi.stubEnv('TRUSTED_PROXY_HOPS', '1');
+      expect(extractClientIp(headers({ 'x-forwarded-for': '1.2.3.4, 203.0.113.5' }))).toBe(
+        '203.0.113.5',
+      );
+      vi.unstubAllEnvs();
+    });
+  });
+
   it('accepts IPv6', () => {
     expect(extractClientIp(headers({ 'x-forwarded-for': '2001:db8::1' }))).toBe('2001:db8::1');
   });

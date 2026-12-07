@@ -10,10 +10,10 @@ import type { Translator } from '@/i18n/translator';
  * already holds a place on this slot, signed up from another device or with
  * other details, unless its `details.reason` is `spots_per_participant`: that
  * one is the person's limit on spots, which `limitMessage` words and
- * `participantErrorCopy` asks first. The error carries the existing commitment's id, but the copy
- * never offers a link to it: anyone who knows an email address could then take
- * over that person's sign-up. The confirmation email is the safe way back to
- * it.
+ * `participantErrorCopy` asks first. The error carries no id or name for the existing commitment, and
+ * the copy never offers a link to it: anyone who knows an email address could
+ * then take over that person's sign-up. The confirmation email is the safe way
+ * back to it.
  *
  * `'change'` is the edit page. There a `conflict` means the sign-up is no
  * longer active (a cancelled one reloads the page instead, see

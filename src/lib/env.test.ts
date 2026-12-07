@@ -401,3 +401,18 @@ describe('ORGANIZER_EMAILS and MCP_ENABLED', () => {
     expect(() => parseEnv({ ...base, MCP_ENABLED: 'no' })).toThrow(/MCP_ENABLED/);
   });
 });
+
+describe('TRUSTED_PROXY_HOPS', () => {
+  const base = {
+    DATABASE_URL: 'postgres://x',
+    AUTH_SECRET: 'x'.repeat(32),
+    AUTH_URL: 'http://localhost:3000',
+    EMAIL_FROM: 'test@example.com',
+  };
+
+  it('defaults to 0 and reads a whole number', () => {
+    expect(parseEnv(base).TRUSTED_PROXY_HOPS).toBe(0);
+    expect(parseEnv({ ...base, TRUSTED_PROXY_HOPS: '1' }).TRUSTED_PROXY_HOPS).toBe(1);
+    expect(() => parseEnv({ ...base, TRUSTED_PROXY_HOPS: '-1' })).toThrow(/TRUSTED_PROXY_HOPS/);
+  });
+});

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { safeCallbackUrl } from '@/auth/callback-url';
 import { signIn } from '@/auth/config';
 import { signInDestination } from '@/auth/sign-in-destination';
-import { redeemLoginCode } from '@/auth/login-code';
+import { redeemLoginCodeGuarded } from '@/auth/login-code-guesses';
 import { getOrganizerSession } from '@/auth/session';
 import { getEnabledOAuthProviders } from '@/auth/oauth-providers';
 import { getCurrentRequestIp } from '@/auth/request-context';
@@ -89,7 +89,7 @@ export default async function LoginPage({
     ) {
       return { ok: false, reason: 'rate_limited' };
     }
-    const result = await redeemLoginCode(db, { email: email.data, code });
+    const result = await redeemLoginCodeGuarded(db, { email: email.data, code });
     if (!result.ok) return { ok: false, reason: codeRefusal(result.error) };
     // The browser must make a real top-level navigation to this URL: Auth.js
     // sets the session cookie on its 302, and a redirect() from inside a

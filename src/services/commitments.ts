@@ -484,8 +484,11 @@ async function commitParticipantToSlot(
       return found?.id;
     };
     let participantId = who.participantId;
+    // True when an email alone, which nobody has verified, led to the row.
+    let foundByEmail = false;
     if (typeof who.email === 'string') {
       participantId = await findByEmail(who.email);
+      foundByEmail = participantId !== undefined;
     } else if (participantId !== undefined && limit !== null) {
       await lockParticipant(tx, participantId, slot.signupId);
     }
@@ -506,9 +509,11 @@ async function commitParticipantToSlot(
         .limit(1);
       if (own[0]) {
         return err(
-          serviceError('conflict', 'you already committed to this slot', {
-            details: { commitmentId: own[0].id },
-            suggestion: 'edit or cancel your existing commitment',
+          // Worded and detailed the same for everyone: an id or a "you" would
+          // confirm to a stranger that this email is signed up. The person it
+          // belongs to has their link in the confirmation email.
+          serviceError('conflict', 'this sign-up could not be completed', {
+            suggestion: 'check your email for your confirmation, or try different details',
           }),
         );
       }
@@ -622,7 +627,12 @@ async function commitParticipantToSlot(
       // target slot, so this refuses only rows that should never exist.
       const seen = await tx
         .update(participants)
-        .set({ ...(data.name !== undefined ? { name: data.name } : {}), lastSeenAt: new Date() })
+        // A name typed against an email that already has a participant is not
+        // written over theirs: nobody has proved the email is theirs.
+        .set({
+          ...(data.name !== undefined && !foundByEmail ? { name: data.name } : {}),
+          lastSeenAt: new Date(),
+        })
         .where(
           and(
             eq(participants.id, participantId),

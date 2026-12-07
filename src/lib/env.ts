@@ -61,6 +61,11 @@ const baseSchema = z.object({
   // served. Unset is on; `false` makes those addresses not found. Read per
   // request by src/lib/mcp-enabled.ts.
   MCP_ENABLED: booleanFlag(),
+  // How many reverse proxies sit in front of the app and append to
+  // X-Forwarded-For. 0 (the default) keeps reading its first entry; N > 0 reads
+  // the Nth from the right, which only a trusted proxy wrote. Read per request
+  // by src/auth/request-context.ts.
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
 });
 
 const conditional = baseSchema.superRefine((env, ctx) => {

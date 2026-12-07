@@ -1,8 +1,31 @@
 import { isIP } from 'node:net';
 import { headers } from 'next/headers';
 
-export function extractClientIp(h: Headers): string | null {
-  const raw = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip')?.trim() || null;
+/**
+ * `TRUSTED_PROXY_HOPS`, from `process.env` so a route can read it without the
+ * rest of the server env. Anything but a positive whole number is 0.
+ */
+function trustedProxyHops(): number {
+  const n = Number(process.env.TRUSTED_PROXY_HOPS);
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+/**
+ * The client's address. With no trusted proxies (hops 0, the default) the first
+ * `X-Forwarded-For` entry, else `X-Real-IP`: right for a deployment whose proxy
+ * overwrites both, wrong for one that appends, where the client chooses the
+ * first entry. With `TRUSTED_PROXY_HOPS=N` it is the Nth entry from the right,
+ * the one the outermost trusted proxy appended, and `X-Real-IP` is ignored.
+ */
+export function extractClientIp(h: Headers, hops: number = trustedProxyHops()): string | null {
+  const forwarded = h.get('x-forwarded-for');
+  let raw: string | undefined;
+  if (hops > 0) {
+    const entries = forwarded?.split(',').map((e) => e.trim()) ?? [];
+    raw = entries[entries.length - hops];
+  } else {
+    raw = forwarded?.split(',')[0]?.trim() || h.get('x-real-ip')?.trim() || undefined;
+  }
   return raw && isIP(raw) ? raw : null;
 }
 

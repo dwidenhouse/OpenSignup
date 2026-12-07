@@ -94,6 +94,7 @@ These are off until you set them:
 - **Sign in with Google**, as well as by email link: set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. `.env.example` says how to get them.
 - **Limit who can organize**: set `ORGANIZER_EMAILS` to a comma-separated list of addresses. Only they can sign in (by email link, code or Google); anyone else gets no email, and the page looks the same. Participants don't sign in, so they are unaffected. Leave it blank and anyone can create an account.
 - **Turn off AI assistant connections**: set `MCP_ENABLED=false`. The MCP endpoint and OAuth server then answer 404, and organizers no longer see "connected apps". On by default.
+- **Behind a reverse proxy** (Tailscale Funnel, nginx): set `TRUSTED_PROXY_HOPS` to the number of proxies that append to `X-Forwarded-For`, so rate limits use the real client address rather than one a visitor can fake. Blank keeps the old behavior.
 - **AI drafting**: an organizer describes their signup in their own words and gets a draft to edit. Set `LLM_BASE_URL` and `LLM_MODEL`, and `LLM_API_KEY` if your provider needs one. Any OpenAI-compatible service works, including Ollama.
 
 ### If something goes wrong

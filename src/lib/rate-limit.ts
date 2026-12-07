@@ -122,6 +122,13 @@ export const RateLimits = {
     max: 30,
     windowSeconds: LOGIN_CODE_MAX_AGE_MS / 1000,
   },
+  // Wrong sign-in codes per email, across every code issued to it. The buckets
+  // above restart with each new code, so an attacker who keeps requesting codes
+  // gets five fresh guesses each time; this one does not. A day's window, and
+  // `max` is one under the number of wrong guesses that lock (10), because the
+  // lock is read as "count over max". Only code sign-in is locked: the emailed
+  // link carries a long token and is not guessable.
+  loginCodeWrongPerEmail: { bucket: 'auth.code.wrong', max: 9, windowSeconds: 86_400 },
   commitmentPerIp: { bucket: 'commit.ip', max: 10, windowSeconds: 60 },
   // Per-address, mirroring magicLinkPerEmail. A commit now sends a confirmation
   // to an address nobody has verified, so without this one IP can put a

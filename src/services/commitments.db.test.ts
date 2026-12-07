@@ -3042,6 +3042,26 @@ describe('the reason a refused sign-up or edit names (db)', () => {
     });
   });
 
+  it('keeps the stored name when someone signs up with a name against an existing email', async () => {
+    const { signupId, slotId } = await makeOpenSignupWithSlot(fx, 'No rename by email');
+    const first = await commitToSlot(fx.db, slotId, {
+      name: 'Lee Example',
+      email: 'lee@example.test',
+      quantity: 1,
+    });
+    if (!first.ok) throw new Error(`commitToSlot failed: ${first.error.message}`);
+    const second = await addSlot(fx.db, fx.actor, signupId, { values: {}, capacity: 5 });
+    if (!second.ok) throw new Error(`addSlot failed: ${second.error.message}`);
+    const again = await commitToSlot(fx.db, second.value.id, {
+      name: 'Not Lee',
+      email: 'LEE@example.test',
+      quantity: 1,
+    });
+    if (!again.ok) throw new Error(`commitToSlot failed: ${again.error.message}`);
+    const people = await participantsOf(signupId);
+    expect(people.find((p) => p.emailLower === 'lee@example.test')?.name).toBe('Lee Example');
+  });
+
   it('gives a second sign-up by the same email and a wrong edit token no reason', async () => {
     const { slotId } = await makeOpenSignupWithSlot(fx, 'Reasons, none');
     const person = { name: 'Lee', email: 'lee@example.test', quantity: 1 };
@@ -3052,9 +3072,8 @@ describe('the reason a refused sign-up or edit names (db)', () => {
       ok: false,
       error: {
         code: 'conflict',
-        message: 'you already committed to this slot',
-        suggestion: 'edit or cancel your existing commitment',
-        details: { commitmentId: first.value.commitment.id },
+        message: 'this sign-up could not be completed',
+        suggestion: 'check your email for your confirmation, or try different details',
       },
     });
     expect(
