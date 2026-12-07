@@ -587,14 +587,15 @@ describe('updateOwnCommitment swap (db)', () => {
     const held = await commitToSlot(fx.db, second.value.id, person);
     if (!held.ok) throw new Error(`commitToSlot failed: ${held.error.message}`);
 
-    await expect(
-      updateOwnCommitment(fx.db, first.value.commitment.id, first.value.editToken, {
-        swapToSlotId: second.value.id,
-      }),
-    ).rejects.toMatchObject({
-      // Hardening: a duplicate never names the existing commitment.
-      serviceError: { code: 'conflict', details: undefined },
-    });
+    const refused = await updateOwnCommitment(
+      fx.db,
+      first.value.commitment.id,
+      first.value.editToken,
+      { swapToSlotId: second.value.id },
+    ).catch((e: unknown) => e);
+    expect(refused).toMatchObject({ serviceError: { code: 'conflict' } });
+    // Hardening: a duplicate never names the existing commitment.
+    expect((refused as { serviceError: { details?: unknown } }).serviceError.details).toBeUndefined();
 
     const [row] = await fx.db
       .select({ status: commitments.status })
