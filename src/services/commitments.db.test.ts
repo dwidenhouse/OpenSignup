@@ -592,7 +592,8 @@ describe('updateOwnCommitment swap (db)', () => {
         swapToSlotId: second.value.id,
       }),
     ).rejects.toMatchObject({
-      serviceError: { code: 'conflict', details: { commitmentId: held.value.commitment.id } },
+      // Hardening: a duplicate never names the existing commitment.
+      serviceError: { code: 'conflict', details: undefined },
     });
 
     const [row] = await fx.db
@@ -1955,7 +1956,9 @@ describe('signing up again with the same idempotency key (db)', () => {
     expect(other.ok).toBe(false);
     if (other.ok) return;
     expect(other.error.code).toBe('conflict');
-    expect(other.error.details).toEqual({ commitmentId: first.commitment.id });
+    // Hardening: the refusal doesn't confirm the email holds this slot.
+    expect(other.error.details).toBeUndefined();
+    expect(JSON.stringify(other.error)).not.toContain(first.commitment.id);
   });
 
   it('gives the sign-up back after its place filled the slot', async () => {
