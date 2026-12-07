@@ -16,6 +16,7 @@ import { err, ok, type Result } from '@/lib/result';
 import { normalizeEmail } from '@/schemas/common';
 import type { ServiceError } from '@/lib/errors';
 import { loginCodeExpiry } from './login-code-lifetime';
+import { isOrganizerEmailAllowed } from './organizer-allowlist';
 
 /**
  * A six-digit code that rides along in the magic-link email so a person who
@@ -88,6 +89,10 @@ export async function issueLoginCode(
   input: { email: string; callbackUrl: string; expiresAt: Date },
 ): Promise<{ code: string; expiresAt: Date }> {
   const email = normalizeEmail(input.email);
+  // A backstop: sendVerificationRequest (./config.ts) declines before this.
+  if (!isOrganizerEmailAllowed(email)) {
+    throw new Error('login codes are limited to ORGANIZER_EMAILS');
+  }
   const expiresAt = loginCodeExpiry(input.expiresAt);
   const payloadEncrypted = encryptCallbackUrl(input.callbackUrl);
   return db.transaction(async (tx) => {
@@ -160,6 +165,14 @@ export async function redeemLoginCode(
       serviceError('invalid_input', 'enter the six-digit code from the email', {
         field: 'code',
         details: { reason: 'code_malformed' },
+      }),
+    );
+  // Answered as any wrong code is, so the list stays private.
+  if (!isOrganizerEmailAllowed(email))
+    return err(
+      serviceError('invalid_input', 'that code is not valid', {
+        field: 'code',
+        details: { reason: 'code_invalid' },
       }),
     );
   const [row] = await db

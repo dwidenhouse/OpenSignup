@@ -53,6 +53,14 @@ const baseSchema = z.object({
   // Read per request (embedsEnabled), not in next.config.mjs, whose headers
   // are fixed when the image is built.
   EMBEDS_ENABLED: booleanFlag(),
+  // Comma-separated addresses that may sign in as organizers. Unset or empty
+  // lets anyone. Checked in src/auth/organizer-allowlist.ts; the entries are
+  // validated in `conditional` below.
+  ORGANIZER_EMAILS: z.string().optional(),
+  // Whether the MCP endpoint, the OAuth server and the connect-an-AI UI are
+  // served. Unset is on; `false` makes those addresses not found. Read per
+  // request by src/lib/mcp-enabled.ts.
+  MCP_ENABLED: booleanFlag(),
 });
 
 const conditional = baseSchema.superRefine((env, ctx) => {
@@ -84,6 +92,18 @@ const conditional = baseSchema.superRefine((env, ctx) => {
       }
     }
     together('SMTP_USER', 'SMTP_PASSWORD');
+  }
+  for (const entry of (env.ORGANIZER_EMAILS ?? '').split(',')) {
+    // A typo here would lock that person out, so it stops the app. The entry
+    // itself stays out of the message: the list is private.
+    if (entry.trim() && !z.string().email().safeParse(entry.trim()).success) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['ORGANIZER_EMAILS'],
+        message: 'ORGANIZER_EMAILS must be comma-separated email addresses',
+      });
+      break;
+    }
   }
   together('LLM_BASE_URL', 'LLM_MODEL');
   together('GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET');

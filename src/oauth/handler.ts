@@ -1,4 +1,5 @@
 import { extractClientIp } from '@/auth/request-context';
+import { mcpDisabledResponse, mcpEnabled } from '@/lib/mcp-enabled';
 import { getDb } from '@/db/client';
 import { signInLocale } from '@/i18n/locale';
 import { getServerTranslator } from '@/i18n/server';
@@ -27,6 +28,7 @@ export async function handleOAuthRequest(
   request: Request,
   opts: { path?: string } = {},
 ): Promise<Response> {
+  if (!mcpEnabled()) return mcpDisabledResponse();
   const ip = extractClientIp(request.headers);
   const path = opts.path ?? new URL(request.url).pathname;
   // Only an explicit override changes what the provider's router sees; the

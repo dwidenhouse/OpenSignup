@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getOrganizerSession, requireOrganizerSession, toActor } from '@/auth/session';
@@ -9,6 +10,7 @@ import { getServerTranslator } from '@/i18n/server';
 import { ServiceException } from '@/lib/errors';
 import { accessTokenLifetime } from '@/lib/lifetimes';
 import { log } from '@/lib/log';
+import { mcpEnabled } from '@/lib/mcp-enabled';
 import { refusalFromQuery } from '@/lib/organizer-errors';
 import { listConnectedApps, revokeConnectedApp } from '@/oauth/grants';
 import { getProvider } from '@/oauth/instance';
@@ -33,6 +35,7 @@ export default async function ConnectedAppsPage({
 }: {
   searchParams: Promise<{ error?: string; disconnected?: string }>;
 }) {
+  if (!mcpEnabled()) notFound();
   const { error, disconnected } = await searchParams;
   const session = await requireOrganizerSession();
   const actor = toActor(session);

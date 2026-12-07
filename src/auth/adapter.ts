@@ -12,6 +12,7 @@ import { recordActivityBestEffort } from '@/lib/activity';
 import { makeId } from '@/lib/ids';
 import { normalizeEmail } from '@/schemas/common';
 import { toSlug } from '@/lib/slug';
+import { isOrganizerEmailAllowed } from './organizer-allowlist';
 import { getCurrentRequestAcceptLanguage } from './request-context';
 
 function toAdapterUser(row: typeof organizers.$inferSelect): AdapterUser {
@@ -57,6 +58,11 @@ export function SignupAdapter() {
       return row ? toAdapterUser(row) : null;
     },
     async createUser(user: AdapterUser): Promise<AdapterUser> {
+      // The signIn callback refuses first; this keeps an account from being
+      // made by any path that does not go through it.
+      if (!isOrganizerEmailAllowed(user.email)) {
+        throw new Error('organizer accounts are limited to ORGANIZER_EMAILS');
+      }
       const locale = newOrganizerLocale({
         acceptLanguage: await getCurrentRequestAcceptLanguage(),
         instanceDefault: instanceDefaultLocale(),

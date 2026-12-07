@@ -1,6 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/env', () => ({ getEnv: () => ({ AUTH_SECRET: 's'.repeat(32) }) }));
+const env = vi.hoisted(() => ({ organizerEmails: undefined as string | undefined }));
+vi.mock('@/lib/env', () => ({
+  getEnv: () => ({ AUTH_SECRET: 's'.repeat(32), ORGANIZER_EMAILS: env.organizerEmails }),
+}));
 
 import {
   LOGIN_CODE_LENGTH,
@@ -8,6 +11,8 @@ import {
   encryptCallbackUrl,
   generateLoginCode,
   hashLoginCode,
+  issueLoginCode,
+  redeemLoginCode,
   normalizeLoginCode,
 } from './login-code';
 
@@ -59,5 +64,31 @@ describe('callback url encryption', () => {
     expect(decryptCallbackUrl(`${iv}.${tag}.${tampered.toString('base64url')}`)).toBeNull();
     expect(decryptCallbackUrl('garbage')).toBeNull();
     expect(decryptCallbackUrl(blob, 'x'.repeat(32))).toBeNull();
+  });
+});
+
+describe('ORGANIZER_EMAILS', () => {
+  afterEach(() => {
+    env.organizerEmails = undefined;
+  });
+  // A database that fails the test if it is used: a refused address must stop first.
+  const db = new Proxy({}, { get: () => { throw new Error('database used'); } }) as never;
+
+  it('issues no code for an address that is not listed', async () => {
+    env.organizerEmails = 'pat@example.com';
+    await expect(
+      issueLoginCode(db, {
+        email: 'sam@example.com',
+        callbackUrl: 'http://localhost:3000/cb',
+        expiresAt: new Date(Date.now() + 600_000),
+      }),
+    ).rejects.toThrow('ORGANIZER_EMAILS');
+  });
+
+  it('answers a code for an unlisted address as any wrong code, without a lookup', async () => {
+    env.organizerEmails = 'pat@example.com';
+    const result = await redeemLoginCode(db, { email: 'sam@example.com', code: '123456' });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.details).toMatchObject({ reason: 'code_invalid' });
   });
 });

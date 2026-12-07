@@ -9,12 +9,14 @@ import { MagicLinkEmail } from '@/email/templates/magic-link';
 import { getServerTranslator } from '@/i18n/server';
 import { recordActivityBestEffort } from '@/lib/activity';
 import { getEnv } from '@/lib/env';
+import { log } from '@/lib/log';
 import { normalizeEmail } from '@/schemas/common';
 import { SignupAdapter } from './adapter';
 import { buildOAuthProviders } from './oauth-providers';
 import { canonicalizeMagicLinkUrl, buildConfirmationUrl } from './magic-link-url';
 import { extractEmailDomain } from './email-domain';
 import { authLogger } from './logger';
+import { isOrganizerEmailAllowed } from './organizer-allowlist';
 import { getMagicLinkMaxAgeSeconds } from './magic-link-expiry';
 import { consumeMagicLinkRateLimits } from './magic-link-rate-limit';
 import { getCurrentRequestIp } from './request-context';
@@ -53,6 +55,17 @@ function buildConfig(): NextAuthConfig {
             email: subject,
             ip: await getCurrentRequestIp(),
           });
+          // Not on ORGANIZER_EMAILS: send nothing and issue no code, but end
+          // as a send does, so the person sees the same "check your email"
+          // page and learns nothing about the list. Charged to the limits
+          // above first, so the two cases are metered alike.
+          if (!isOrganizerEmailAllowed(subject)) {
+            log.warn(
+              { emailDomain: extractEmailDomain(subject) },
+              'sign-in email not sent: address is not on ORGANIZER_EMAILS',
+            );
+            return;
+          }
           // Only now, once the request is charged to the limits above: the
           // language of the account at this address, else the instance's.
           const locale = await signInEmailLocale(getDb(), subject);
@@ -109,6 +122,18 @@ function buildConfig(): NextAuthConfig {
       error: '/login',
     },
     callbacks: {
+      async signIn({ user, email }) {
+        // The first step of an email sign-in only asks for a link to be sent,
+        // and sendVerificationRequest has already declined to send one; refusing
+        // here would show this person a different page from everyone else.
+        if (email?.verificationRequest) return true;
+        if (isOrganizerEmailAllowed(user.email)) return true;
+        log.warn(
+          { emailDomain: user.email ? extractEmailDomain(user.email) : 'unknown' },
+          'sign-in refused: address is not on ORGANIZER_EMAILS',
+        );
+        return false;
+      },
       async session({ session, user }) {
         if (session.user && user) {
           session.user.id = user.id;

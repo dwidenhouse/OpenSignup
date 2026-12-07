@@ -15,6 +15,7 @@ import { languageNameInSentence } from '@/i18n/config';
 import { localeOfOrganizer, newSignupLocale } from '@/i18n/locale';
 import { getServerTranslator } from '@/i18n/server';
 import type { Translator } from '@/i18n/translator';
+import { mcpEnabled } from '@/lib/mcp-enabled';
 import { refusalAsResult } from '@/lib/errors';
 import { refusalFromQuery } from '@/lib/organizer-errors';
 import { openSignupsToSwitch } from '@/services/signups';
@@ -36,13 +37,16 @@ const ARROW = '→';
  * a bare link.
  */
 function sections(t: Translator<'organizer.settings'>) {
-  return [
-    {
-      href: '/app/settings/connected-apps',
-      title: t('connectedApps.title'),
-      description: t('connectedApps.description'),
-    },
-  ];
+  // The AI-assistant entry is left out while MCP_ENABLED=false.
+  return mcpEnabled()
+    ? [
+        {
+          href: '/app/settings/connected-apps',
+          title: t('connectedApps.title'),
+          description: t('connectedApps.description'),
+        },
+      ]
+    : [];
 }
 
 type PageProps = {
@@ -66,6 +70,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           })}
         </p>
       </div>
+      {sections(t).length > 0 ? (
       <ul className="divide-y divide-surface-sunk rounded-xl border border-surface-sunk bg-white">
         {sections(t).map((s) => (
           <li key={s.href}>
@@ -84,6 +89,7 @@ export default async function SettingsPage({ searchParams }: PageProps) {
           </li>
         ))}
       </ul>
+      ) : null}
       <OrganizerLanguageForm
         t={t}
         session={session}

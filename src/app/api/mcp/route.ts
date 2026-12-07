@@ -1,6 +1,7 @@
 import { resolveBearerActor } from '@/auth/bearer';
 import { extractClientIp } from '@/auth/request-context';
 import { getDb } from '@/db/client';
+import { mcpDisabledResponse, mcpEnabled } from '@/lib/mcp-enabled';
 import {
   RateLimits,
   chargeRateLimit,
@@ -57,6 +58,7 @@ async function meter(policy: RateLimitPolicy, subject: string, cost = 1): Promis
  * initialize and move on.
  */
 export function GET(): Response {
+  if (!mcpEnabled()) return mcpDisabledResponse();
   // RFC 9110 makes Allow a MUST on a 405.
   return rpcError(405, -32000, 'Method not allowed: this server has no session stream', {
     Allow: 'POST',
@@ -64,6 +66,7 @@ export function GET(): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!mcpEnabled()) return mcpDisabledResponse();
   const declared = Number(request.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > MAX_JSON_BODY_BYTES) {
     // Cancelled rather than left unread, so the upload stops here.

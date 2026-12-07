@@ -1,3 +1,4 @@
+import { mcpEnabled } from '@/lib/mcp-enabled';
 import { MCP_RESOURCE_PATH, mcpResourceUrl, oauthIssuer } from '@/oauth/config';
 import { protectedResourceMetadata } from '@/oauth/resource-metadata';
 
@@ -24,11 +25,12 @@ function known(request: Request): boolean {
 }
 
 export function GET(request: Request) {
-  if (!known(request)) return new Response(null, { status: 404, headers: CORS });
+  if (!mcpEnabled() || !known(request)) return new Response(null, { status: 404, headers: CORS });
   return Response.json(protectedResourceMetadata(oauthIssuer(), mcpResourceUrl()), {
     headers: { ...CORS, 'Cache-Control': 'public, max-age=300' },
   });
 }
 export function OPTIONS() {
+  if (!mcpEnabled()) return new Response(null, { status: 404 });
   return new Response(null, { status: 204, headers: CORS });
 }

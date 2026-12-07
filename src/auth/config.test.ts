@@ -1,6 +1,8 @@
 import type { NextAuthConfig } from 'next-auth';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { recordActivityBestEffort } from '@/lib/activity';
+import { sendMagicLinkEmail } from './magic-link-send';
+import { issueLoginCode } from './login-code';
 import { NEW_SIGNUP_PATH } from '@/lib/organizer-paths';
 import { consentPath } from '@/oauth/config';
 
@@ -18,14 +20,22 @@ vi.mock('next-auth/providers/nodemailer', () => ({ default: (config: unknown) =>
 vi.mock('./adapter', () => ({ SignupAdapter: () => ({}) }));
 vi.mock('./oauth-providers', () => ({ buildOAuthProviders: () => [] }));
 vi.mock('@/db/client', () => ({ getDb: () => ({}) }));
+const env = vi.hoisted(() => ({ organizerEmails: undefined as string | undefined }));
 vi.mock('@/lib/env', () => ({
-  getEnv: () => ({ AUTH_URL: 'http://localhost:3000', AUTH_MAGIC_LINK_MAX_AGE_MINUTES: 15 }),
+  getEnv: () => ({
+    AUTH_URL: 'http://localhost:3000',
+    AUTH_MAGIC_LINK_MAX_AGE_MINUTES: 15,
+    ORGANIZER_EMAILS: env.organizerEmails,
+  }),
 }));
 vi.mock('./magic-link-rate-limit', () => ({ consumeMagicLinkRateLimits: vi.fn(async () => {}) }));
 vi.mock('./request-context', () => ({ getCurrentRequestIp: async () => null }));
 vi.mock('./sign-in-email-locale', () => ({ signInEmailLocale: async () => 'en' }));
 vi.mock('./login-code', () => ({
-  issueLoginCode: async () => ({ code: '000000', expiresAt: new Date(Date.now() + 600_000) }),
+  issueLoginCode: vi.fn(async () => ({
+    code: '000000',
+    expiresAt: new Date(Date.now() + 600_000),
+  })),
 }));
 vi.mock('@/email', () => ({ getEmailTransport: () => ({ send: vi.fn() }) }));
 vi.mock('@/email/render', () => ({ renderEmail: async () => ({ html: '', text: '' }) }));
@@ -59,7 +69,10 @@ function link(callbackPath: string): string {
 }
 
 beforeEach(() => {
+  env.organizerEmails = undefined;
   vi.mocked(recordActivityBestEffort).mockClear();
+  vi.mocked(sendMagicLinkEmail).mockClear();
+  vi.mocked(issueLoginCode).mockClear();
 });
 
 describe('sendVerificationRequest', () => {
@@ -81,5 +94,79 @@ describe('sendVerificationRequest', () => {
         payload: expect.objectContaining({ emailDomain: 'example.com', next }),
       }),
     );
+  });
+});
+
+describe('ORGANIZER_EMAILS', () => {
+  const expires = () => new Date(Date.now() + 15 * 60_000);
+
+  it('sends the link and a code to a listed address, in any case', async () => {
+    env.organizerEmails = 'pat@example.com';
+    const send = await sendVerificationRequest();
+    await send({ identifier: 'Pat@Example.com', url: link('/app'), expires: expires() });
+    expect(sendMagicLinkEmail).toHaveBeenCalledOnce();
+    expect(issueLoginCode).toHaveBeenCalledOnce();
+  });
+
+  it('sends no email and issues no login code to an address that is not listed', async () => {
+    env.organizerEmails = 'pat@example.com';
+    const send = await sendVerificationRequest();
+    // Resolves as a send does, so the person is shown "check your email".
+    await expect(
+      send({ identifier: 'sam@example.com', url: link('/app'), expires: expires() }),
+    ).resolves.toBeUndefined();
+    expect(sendMagicLinkEmail).not.toHaveBeenCalled();
+    expect(issueLoginCode).not.toHaveBeenCalled();
+    expect(recordActivityBestEffort).not.toHaveBeenCalled();
+  });
+
+  describe('signIn callback', () => {
+    type SignIn = NonNullable<NonNullable<NextAuthConfig['callbacks']>['signIn']>;
+    async function signInCallback(): Promise<SignIn> {
+      await import('./config');
+      const callback = nextAuth.build?.().callbacks?.signIn;
+      if (!callback) throw new Error('no signIn callback');
+      return callback;
+    }
+    const google = { provider: 'google', type: 'oidc', providerAccountId: '1' } as never;
+
+    it('refuses a Google user who is not listed', async () => {
+      env.organizerEmails = 'pat@example.com';
+      const signIn = await signInCallback();
+      await expect(
+        signIn({ user: { id: 'u', email: 'sam@example.com' }, account: google }),
+      ).resolves.toBe(false);
+    });
+
+    it('admits a listed Google user, and anyone while no list is set', async () => {
+      const signIn = await signInCallback();
+      env.organizerEmails = 'pat@example.com';
+      await expect(
+        signIn({ user: { id: 'u', email: 'PAT@example.com' }, account: google }),
+      ).resolves.toBe(true);
+      env.organizerEmails = undefined;
+      await expect(
+        signIn({ user: { id: 'u', email: 'sam@example.com' }, account: google }),
+      ).resolves.toBe(true);
+    });
+
+    it('lets the first step of an email sign-in through, since no email goes to an unlisted address', async () => {
+      env.organizerEmails = 'pat@example.com';
+      const signIn = await signInCallback();
+      await expect(
+        signIn({
+          user: { id: 'u', email: 'sam@example.com' },
+          email: { verificationRequest: true },
+        }),
+      ).resolves.toBe(true);
+    });
+
+    it('refuses the link redemption of an address that is not listed', async () => {
+      env.organizerEmails = 'pat@example.com';
+      const signIn = await signInCallback();
+      await expect(
+        signIn({ user: { id: 'u', email: 'sam@example.com' }, account: { provider: 'nodemailer' } as never }),
+      ).resolves.toBe(false);
+    });
   });
 });

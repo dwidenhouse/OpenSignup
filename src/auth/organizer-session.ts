@@ -5,6 +5,7 @@ import { workspaceMembers } from '@/db/schema/members';
 import { organizers } from '@/db/schema/organizers';
 import { workspaces } from '@/db/schema/workspaces';
 import type { Actor, WorkspaceRole } from '@/lib/policy';
+import { isOrganizerEmailAllowed } from './organizer-allowlist';
 
 /**
  * The database half of an organizer's identity, shared by the cookie path
@@ -64,6 +65,9 @@ export async function loadOrganizerSessionById(
 
   const first = rows[0];
   if (!first) return null;
+  // Taken off ORGANIZER_EMAILS after signing in: the session, and any token
+  // that resolves through here, stops working.
+  if (!isOrganizerEmailAllowed(first.orgEmail)) return null;
 
   const memberships = rows
     .filter((r) => r.wsId && r.memberRole)

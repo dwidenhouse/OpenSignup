@@ -373,3 +373,31 @@ describe('embedsEnabled', () => {
     expect(embedsEnabled()).toBe(expected);
   });
 });
+
+describe('ORGANIZER_EMAILS and MCP_ENABLED', () => {
+  const base = {
+    DATABASE_URL: 'postgres://x',
+    AUTH_SECRET: 'x'.repeat(32),
+    AUTH_URL: 'http://localhost:3000',
+    EMAIL_FROM: 'test@example.com',
+  };
+
+  it('keeps a list of addresses and treats a blank one as unset', () => {
+    expect(parseEnv({ ...base, ORGANIZER_EMAILS: 'a@example.com, B@example.com,' }).ORGANIZER_EMAILS).toBe(
+      'a@example.com, B@example.com,',
+    );
+    expect(parseEnv({ ...base, ORGANIZER_EMAILS: '' }).ORGANIZER_EMAILS).toBeUndefined();
+  });
+
+  it('refuses an entry that is not an address, without printing the list', () => {
+    expect(() => parseEnv({ ...base, ORGANIZER_EMAILS: 'a@example.com, not-an-email' })).toThrow(
+      /ORGANIZER_EMAILS must be comma-separated email addresses/,
+    );
+  });
+
+  it('reads MCP_ENABLED as a flag', () => {
+    expect(parseEnv({ ...base, MCP_ENABLED: 'false' }).MCP_ENABLED).toBe(false);
+    expect(parseEnv(base).MCP_ENABLED).toBeUndefined();
+    expect(() => parseEnv({ ...base, MCP_ENABLED: 'no' })).toThrow(/MCP_ENABLED/);
+  });
+});

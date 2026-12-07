@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { loginUrl } from '@/auth/callback-url';
 import { getOrganizerSession } from '@/auth/session';
@@ -9,6 +9,7 @@ import { CenteredPageFrame } from '@/components/centered-page-frame';
 import type { CatalogLocale } from '@/i18n/config';
 import { localeOfOrganizer } from '@/i18n/locale';
 import { getServerTranslator } from '@/i18n/server';
+import { mcpEnabled } from '@/lib/mcp-enabled';
 import { INSTANCE_NAME } from '@/lib/site-config';
 import { consentPath, isInteractionUid } from '@/oauth/config';
 import { ConsentUnavailable, loadConsentContext, type ConsentContext } from '@/oauth/consent';
@@ -27,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = 'force-dynamic';
 
 export default async function ConsentPage({ params }: { params: Promise<{ uid: string }> }) {
+  if (!mcpEnabled()) notFound();
   const { uid } = await params;
   const session = await getOrganizerSession();
   const locale = localeOfOrganizer(session);
