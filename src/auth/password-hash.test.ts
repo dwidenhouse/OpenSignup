@@ -57,7 +57,7 @@ describe('password hashes', () => {
 });
 
 describe('parseOrganizerPasswords', () => {
-  const good = `scrypt:16384:8:1:${'A'.repeat(22)}:${'B'.repeat(43)}`;
+  const good = `scrypt:16384:8:1:${'A'.repeat(22)}:${'A'.repeat(43)}`;
 
   it('reads address=hash entries, lower-cased, with blanks dropped', () => {
     const parsed = parseOrganizerPasswords(` Pat@Example.com=${good}, ,lee@example.com=${good},`);

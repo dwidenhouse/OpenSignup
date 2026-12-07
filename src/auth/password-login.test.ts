@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Several real scrypt runs per test, at the default cost for the dummy one.
+vi.setConfig({ testTimeout: 60_000 });
+
 const env = vi.hoisted(() => ({
   AUTH_SECRET: 'x'.repeat(40),
   AUTH_URL: 'http://localhost:3000',
@@ -53,7 +56,7 @@ function attempt(email: string, password = PASSWORD, ip: string | null = '203.0.
 beforeAll(async () => {
   const hash = await hashPassword(PASSWORD, { N: 16_384, r: 8, p: 1 });
   // eve has a password but is not on ORGANIZER_EMAILS.
-  env.ORGANIZER_PASSWORDS = `pat@example.com=${hash},eve@example.com=${hash}`;
+  env.ORGANIZER_PASSWORDS = `pat@example.com=${hash},lee@example.com=${hash},eve@example.com=${hash}`;
 });
 
 beforeEach(() => {
@@ -85,12 +88,13 @@ describe('passwordLogin', () => {
   });
 
   it('answers unknown, unlisted, wrong and locked alike, and makes no token', async () => {
-    for (let i = 0; i < 10; i++) await attempt('locked@example.com', 'x'.repeat(14));
+    for (let i = 0; i < 10; i++) await attempt('lee@example.com', 'x'.repeat(14));
+    forgetShortWindows();
     const answers = [
       await attempt('nobody@example.com'), // not in either list
       await attempt('eve@example.com'), // has a password, not on ORGANIZER_EMAILS
       await attempt('pat@example.com', 'the wrong password'),
-      await attempt('locked@example.com'),
+      await attempt('lee@example.com'),
     ];
     for (const answer of answers) expect(answer).toEqual(INVALID);
     expect(inserted).toHaveLength(0);
