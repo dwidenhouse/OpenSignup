@@ -345,6 +345,8 @@ describe('signing in with the code from the email', () => {
     expect(charged).toEqual([
       { bucket: 'auth.code.ip', key: '203.0.113.7' },
       { bucket: 'auth.code.email', key: 'pat@example.com' },
+      // The lockout check, which reads the wrong-guess count without adding to it.
+      { bucket: 'auth.code.wrong', key: 'pat@example.com' },
     ]);
   });
 

@@ -165,7 +165,10 @@ describe('ORGANIZER_EMAILS', () => {
       env.organizerEmails = 'pat@example.com';
       const signIn = await signInCallback();
       await expect(
-        signIn({ user: { id: 'u', email: 'sam@example.com' }, account: { provider: 'nodemailer' } as never }),
+        signIn({
+          user: { id: 'u', email: 'sam@example.com' },
+          account: { provider: 'nodemailer' } as never,
+        }),
       ).resolves.toBe(false);
     });
   });

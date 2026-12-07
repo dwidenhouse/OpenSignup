@@ -3058,7 +3058,10 @@ describe('the reason a refused sign-up or edit names (db)', () => {
       quantity: 1,
     });
     if (!again.ok) throw new Error(`commitToSlot failed: ${again.error.message}`);
-    const people = await participantsOf(signupId);
+    const people = await fx.db
+      .select({ name: participants.name, emailLower: participants.emailLower })
+      .from(participants)
+      .where(eq(participants.signupId, signupId));
     expect(people.find((p) => p.emailLower === 'lee@example.test')?.name).toBe('Lee Example');
   });
 

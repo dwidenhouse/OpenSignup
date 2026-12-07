@@ -23,9 +23,7 @@ describe('MCP_ENABLED=false', () => {
   it('answers /api/mcp with 404 before any token or database work', async () => {
     const { GET, POST } = await import('./route');
     expect(GET().status).toBe(404);
-    const r = await POST(
-      new Request('https://x.test/api/mcp', { method: 'POST', body: '{}' }),
-    );
+    const r = await POST(new Request('https://x.test/api/mcp', { method: 'POST', body: '{}' }));
     expect(r.status).toBe(404);
     expect(resolve).not.toHaveBeenCalled();
     expect(getDb).not.toHaveBeenCalled();
@@ -45,7 +43,8 @@ describe('MCP_ENABLED=false', () => {
   });
 
   it('answers the protected-resource metadata with 404', async () => {
-    const { GET, OPTIONS } = await import('@/app/.well-known/oauth-protected-resource/[[...path]]/route');
+    const { GET, OPTIONS } =
+      await import('@/app/.well-known/oauth-protected-resource/[[...path]]/route');
     const url = 'https://signup.example.org/.well-known/oauth-protected-resource/api/mcp';
     expect(GET(new Request(url)).status).toBe(404);
     expect(OPTIONS().status).toBe(404);

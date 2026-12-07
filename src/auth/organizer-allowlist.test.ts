@@ -1,4 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+// The list is passed in below; this stands in for the server env.
+vi.mock('@/lib/env', () => ({ getEnv: () => ({}) }));
+
 import { isOrganizerEmailAllowed, parseOrganizerAllowlist } from './organizer-allowlist';
 
 describe('parseOrganizerAllowlist', () => {

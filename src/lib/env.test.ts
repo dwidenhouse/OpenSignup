@@ -383,9 +383,9 @@ describe('ORGANIZER_EMAILS and MCP_ENABLED', () => {
   };
 
   it('keeps a list of addresses and treats a blank one as unset', () => {
-    expect(parseEnv({ ...base, ORGANIZER_EMAILS: 'a@example.com, B@example.com,' }).ORGANIZER_EMAILS).toBe(
-      'a@example.com, B@example.com,',
-    );
+    expect(
+      parseEnv({ ...base, ORGANIZER_EMAILS: 'a@example.com, B@example.com,' }).ORGANIZER_EMAILS,
+    ).toBe('a@example.com, B@example.com,');
     expect(parseEnv({ ...base, ORGANIZER_EMAILS: '' }).ORGANIZER_EMAILS).toBeUndefined();
   });
 

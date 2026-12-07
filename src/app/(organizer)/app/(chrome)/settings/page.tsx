@@ -71,24 +71,24 @@ export default async function SettingsPage({ searchParams }: PageProps) {
         </p>
       </div>
       {sections(t).length > 0 ? (
-      <ul className="divide-y divide-surface-sunk rounded-xl border border-surface-sunk bg-white">
-        {sections(t).map((s) => (
-          <li key={s.href}>
-            <Link
-              href={s.href}
-              className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-raised"
-            >
-              <span className="space-y-1">
-                <span className="block font-medium">{s.title}</span>
-                <span className="block text-sm text-ink-muted">{s.description}</span>
-              </span>
-              <span aria-hidden="true" className="shrink-0 text-ink-soft">
-                {ARROW}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+        <ul className="divide-y divide-surface-sunk rounded-xl border border-surface-sunk bg-white">
+          {sections(t).map((s) => (
+            <li key={s.href}>
+              <Link
+                href={s.href}
+                className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-raised"
+              >
+                <span className="space-y-1">
+                  <span className="block font-medium">{s.title}</span>
+                  <span className="block text-sm text-ink-muted">{s.description}</span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-ink-soft">
+                  {ARROW}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       ) : null}
       <OrganizerLanguageForm
         t={t}

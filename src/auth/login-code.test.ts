@@ -72,7 +72,14 @@ describe('ORGANIZER_EMAILS', () => {
     env.organizerEmails = undefined;
   });
   // A database that fails the test if it is used: a refused address must stop first.
-  const db = new Proxy({}, { get: () => { throw new Error('database used'); } }) as never;
+  const db = new Proxy(
+    {},
+    {
+      get: () => {
+        throw new Error('database used');
+      },
+    },
+  ) as never;
 
   it('issues no code for an address that is not listed', async () => {
     env.organizerEmails = 'pat@example.com';
