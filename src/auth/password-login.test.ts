@@ -53,6 +53,11 @@ function attempt(email: string, password = PASSWORD, ip: string | null = '203.0.
   return passwordLogin(db, { email, password, ip, callbackPath: '/app' });
 }
 
+/** The 15-minute limits restart; the 24-hour wrong-password count does not. */
+function forgetShortWindows() {
+  for (const key of counts.keys()) if (!key.startsWith('auth.password.wrong|')) counts.delete(key);
+}
+
 beforeAll(async () => {
   const hash = await hashPassword(PASSWORD, { N: 16_384, r: 8, p: 1 });
   // eve has a password but is not on ORGANIZER_EMAILS.
